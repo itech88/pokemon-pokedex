@@ -57,7 +57,7 @@ sequenceDiagram
   end
 
   Script->>CSV: write pokemon_data.csv (1,351 rows)
-  Script->>CSV: write Pokemon_Abilities.csv (2,411 rows after the POKEDEX-11 correction)
+  Script->>CSV: write Pokemon_Abilities.csv (2,412 rows after the POKEDEX-11 correction)
   Script->>CSV: write Pokemon_Locations.csv (8,467 rows — filtered)
   Script->>CSV: write Types_Attributes.csv (18 rows)
   Script->>CSV: write Type_effectiveness.csv (120 rows)

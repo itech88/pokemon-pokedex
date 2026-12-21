@@ -175,7 +175,7 @@ ability_id, name, effect_short, flavor_text, generation_introduced
 307 rows.
 
 **Existing data reused:**
-`Pokemon_Abilities.csv` (2,411 rows) already maps `Number → AbilityName → IsHidden`.
+`Pokemon_Abilities.csv` (2,412 rows) already maps `Number → AbilityName → IsHidden`.
 Join `ability_detail` ON `name` to enrich with effect text — no new join table needed.
 
 **New DuckDB objects:**
