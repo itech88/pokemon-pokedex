@@ -10,6 +10,7 @@ Run:  python -m pytest test_ui.py -v
 Requires: playwright  (pip install playwright && playwright install chromium)
 """
 
+import re
 import subprocess
 import time
 import urllib.request
@@ -335,6 +336,7 @@ def test_rattata_catch_difficulty_shown(page: Page):
 def open_sidebar(page: Page) -> None:
     """Reveal the collapsed sidebar so the search box is interactable."""
     for sel in (
+        '[data-testid="stExpandSidebarButton"]',      # Streamlit 1.58
         '[data-testid="stSidebarCollapsedControl"]',
         '[data-testid="collapsedControl"]',
         'button[aria-label="Open sidebar"]',
@@ -429,3 +431,156 @@ def test_evolution_tab_click_navigates_to_family_member(page: Page):
     assert "#0006" in content, (
         "Clicking Charizard in the evolution tree did not navigate to Charizard (#0006)"
     )
+
+
+# ── POKEDEX-1 / POKEDEX-2 scenarios (features/pokedex.feature) ────────────────
+# Story: product/stories/POKEDEX.md · Chain: DEC-003.
+# The selected Pokémon is read from the detail panel's "Battle sprite" image,
+# never from page text: the grid also prints every card's "#NNNN", so a
+# page-content check cannot tell which Pokémon is selected.
+
+CDN_SPRITES = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon"
+
+
+def enter_gen(page: Page, roman: str) -> None:
+    page.locator("button", has_text=f"Explore Generation {roman}").first.click()
+    time.sleep(RERUN_WAIT)
+
+
+def detail_sprite_src(page: Page) -> str:
+    """The src of the selected Pokémon's battle sprite in the detail panel."""
+    src = page.evaluate(
+        """() => {
+            const s = [...document.querySelectorAll('span')]
+                .find(e => e.textContent.trim() === 'Battle sprite');
+            if (!s) return null;
+            const img = s.parentElement.querySelector('img');
+            return img ? img.getAttribute('src') : null;
+        }"""
+    )
+    assert src, "Detail panel battle sprite not found"
+    return src
+
+
+def selected_number(page: Page) -> int:
+    """National dex number of the Pokémon shown in the detail panel."""
+    return int(detail_sprite_src(page).rsplit("/", 1)[1].split(".")[0])
+
+
+def search_value(page: Page) -> str:
+    open_sidebar(page)
+    return page.get_by_placeholder("e.g. Charizard").input_value()
+
+
+def shown_count(page: Page) -> int:
+    """The 'N Pokémon shown' figure in the page header."""
+    m = re.search(r"([\d,]+) Pokémon shown", page.content())
+    assert m, "'N Pokémon shown' header missing"
+    return int(m.group(1).replace(",", ""))
+
+
+def test_pokedex_1a_no_animated_sprite_shows_still(page: Page):
+    """POKEDEX-1a: Pecharunt (#1025) has no animated file upstream → still sprite."""
+    requests: list[str] = []
+    page.on("request", lambda r: requests.append(r.url))
+    enter_gen(page, "IX")
+    select_by_search(page, "Pecharunt")
+    assert detail_sprite_src(page) == f"{CDN_SPRITES}/1025.png"
+    assert not any(u.endswith("/showdown/1025.gif") for u in requests), (
+        "An image request went to the animated set for #1025"
+    )
+
+
+def test_pokedex_1b_animated_sprite_still_animates(page: Page):
+    """POKEDEX-1b: Charizard (#6) keeps its animated sprite."""
+    enter_gen1(page)
+    select_by_search(page, "Charizard")
+    assert detail_sprite_src(page) == f"{CDN_SPRITES}/other/showdown/6.gif"
+
+
+def test_pokedex_1c_late_gen9_with_animation_keeps_it(page: Page):
+    """POKEDEX-1c: Wo-Chien (#1001) has an animated file upstream and keeps it."""
+    enter_gen(page, "IX")
+    select_by_search(page, "Wo-Chien")
+    assert detail_sprite_src(page) == f"{CDN_SPRITES}/other/showdown/1001.gif"
+
+
+def test_pokedex_2a_cross_gen_evolution_clears_search(page: Page):
+    """POKEDEX-2a: Togepi (Gen II) → Togekiss (Gen IV) lands on Togekiss, search empty.
+
+    Also clicks once more after landing: the cleared search must stay cleared
+    (the browser must not send the old text back on the next rerun).
+    """
+    enter_gen(page, "II")
+    select_by_search(page, "Togepi")
+    open_evolution_tab(page)
+    page.get_by_role("button", name="Togekiss", exact=True).first.click()
+    time.sleep(RERUN_WAIT)
+
+    assert selected_number(page) == 468
+    assert "Generation IV" in page.content()
+    assert search_value(page) == ""
+    assert "No Pokémon match that search" not in page.content()
+
+    page.get_by_role("button", name="View →").first.click()
+    time.sleep(RERUN_WAIT)
+    assert "No Pokémon match that search" not in page.content(), (
+        "The old search came back one click after the jump"
+    )
+    assert search_value(page) == ""
+
+
+def test_pokedex_2b_same_gen_evolution_lands_on_target(page: Page):
+    """POKEDEX-2b: Charmander search → Evolution → Charizard selects #6, search empty."""
+    enter_gen1(page)
+    select_by_search(page, "Charmander")
+    open_evolution_tab(page)
+    page.get_by_role("button", name="Charizard", exact=True).first.click()
+    time.sleep(RERUN_WAIT)
+
+    assert selected_number(page) == 6
+    assert search_value(page) == ""
+    assert shown_count(page) == 151
+
+
+def test_pokedex_2c_surprise_me_clears_search(page: Page):
+    """POKEDEX-2c: "Surprise me!" after a search clears it and the choice sticks.
+
+    'The one Surprise me! chose' is read from the detail panel right after the
+    click. It must differ from the searched Pikachu (#25), which proves the button
+    chose something, and must survive a neutral rerun (clicking the selected
+    card's own button, which re-selects the same Pokémon). Clearing the search by
+    deleting its key fails here: the browser re-sends the old text on a rerun.
+    """
+    enter_gen1(page)
+    select_by_search(page, "Pikachu")
+    assert shown_count(page) == 1
+    page.get_by_role("button", name="🎲 Surprise me!").click()
+    time.sleep(RERUN_WAIT)
+
+    assert search_value(page) == ""
+    assert shown_count(page) == 151
+
+    chosen = selected_number(page)
+    for _ in range(2):   # the random pick may be Pikachu itself (1 in 151): try again
+        if chosen != 25:
+            break
+        page.get_by_role("button", name="🎲 Surprise me!").click()
+        time.sleep(RERUN_WAIT)
+        chosen = selected_number(page)
+    assert chosen != 25, "Surprise me! never moved the selection off Pikachu (#25)"
+
+    # Neutral rerun: re-select the chosen Pokémon via its own grid button.
+    page.get_by_role("button", name="✓ Selected").first.click()
+    time.sleep(RERUN_WAIT)
+    assert search_value(page) == ""
+    assert shown_count(page) == 151, "The old search came back one rerun after Surprise me!"
+    assert selected_number(page) == chosen
+
+
+def test_pokedex_2d_typing_search_moves_selection(page: Page):
+    """POKEDEX-2d: with Bulbasaur selected, searching "Charm" selects Charmander (#4)."""
+    enter_gen1(page)
+    assert selected_number(page) == 1
+    select_by_search(page, "Charm")
+    assert selected_number(page) == 4

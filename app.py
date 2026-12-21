@@ -545,7 +545,21 @@ def render_traits_tab(row, sel_num: int) -> None:
     else:
         st.markdown("*Type battle data not available.*")
 
+# POKEDEX-1a/1c: these national dex numbers (late Gen IX — Paradox Pokémon,
+# Miraidon, Ogerpon, Terapagos, Pecharunt, etc.) have no file in the upstream
+# showdown/ animated-gif set (HEAD → 404, measured 2026-12-20), even though
+# their static sprite exists. 1001–1004 and 1014–1016 do have one (200).
+# Streamlit's HTML sanitizer strips onerror handlers from unsafe_allow_html markup,
+# so a client-side fallback doesn't work — swap to the static sprite for these ids at render time instead.
+NO_SHOWDOWN_GIF = frozenset({
+    990, 991, 992, 993, 994, 995,
+    1006, 1008, 1010, 1017,
+    1022, 1023, 1024, 1025,
+})
+
 def gif_url(pokemon_id: int) -> str:
+    if pokemon_id in NO_SHOWDOWN_GIF:
+        return f"{CDN}/{pokemon_id}.png"
     return f"{CDN}/other/showdown/{pokemon_id}.gif"
 
 def artwork_url(pokemon_id: int) -> str:
@@ -712,6 +726,7 @@ def render_evolution_tab(row, sel_num: int) -> None:
                              disabled=(is_cur or gen is None)):
                     st.session_state["selected_gen"] = gen
                     st.session_state["selected_number"] = nid
+                    st.session_state["_clear_search"] = True   # POKEDEX-2a/2b
                     st.session_state["_scroll_top"] = True
                     st.rerun()
 
@@ -788,6 +803,23 @@ accent = info["accent"]
 # Filter to this generation only, sorted by Pokédex number
 df = df_all[df_all["Generation"] == gen].sort_values("Number").reset_index(drop=True)
 
+# Clear the search term on navigation that targets a specific Pokémon the current
+# filter might hide, so the page never lands on an empty/wrong view:
+#   • the active generation changed — e.g. a cross-gen evolution link (Togepi in
+#     Gen II → Togekiss in Gen IV). The old gen's search would otherwise carry
+#     over and hide every Pokémon in the new gen ("No Pokémon match that search").
+#   • an explicit jump (evolution node, "Surprise me!") raised _clear_search, so
+#     the chosen Pokémon is shown instead of snapping back to the filtered result.
+# Done before the search widget is created so Streamlit permits the reset.
+# Assign "" rather than deleting the key: a deleted key leaves the old text in
+# the browser's input, which sends it back on the next rerun and re-applies the
+# filter one click later (POKEDEX-2a/2b/2c). Assigning syncs the browser too.
+gen_changed = st.session_state.get("_active_gen") != gen
+clear_flag = st.session_state.pop("_clear_search", False)
+if gen_changed or clear_flag:
+    st.session_state["search_box"] = ""
+st.session_state["_active_gen"] = gen
+
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
     if st.button("← All Games", use_container_width=True):
@@ -802,11 +834,12 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-    search = st.text_input("🔍 Search", placeholder="e.g. Charizard")
+    search = st.text_input("🔍 Search", placeholder="e.g. Charizard", key="search_box")
     show_legendary = st.radio("Show", ["All", "Non-Legendary", "Legendary only"])
 
     if st.button("🎲 Surprise me!", use_container_width=True):
         st.session_state["selected_number"] = int(df.sample(1).iloc[0]["Number"])
+        st.session_state["_clear_search"] = True   # POKEDEX-2c
         st.session_state["_scroll_top"] = True
         st.rerun()
 
@@ -823,7 +856,12 @@ if df_view.empty:
     st.warning("No Pokémon match that search. Try something else!")
     st.stop()
 
-# Resolve selected Pokémon (default to first of this gen)
+# POKEDEX-2d: resolve the selected Pokémon. When the current selection isn't in the filtered
+# view (e.g. the user just typed a search), snap to the first visible result so
+# the detail panel follows the search. Explicit jumps to a Pokémon outside the
+# filter (evolution links, "Surprise me!") clear the search first — see above.
+# Known limit (POKEDEX-2): the Legendary radio is not reset, so a "Surprise me!"
+# pick that the radio hides still snaps to the first visible result here.
 default_num = int(df_view.iloc[0]["Number"])
 sel_num = st.session_state.get("selected_number") or default_num
 if sel_num not in df_view["Number"].values:
@@ -871,9 +909,10 @@ with st.container(border=True):
 
         with art_col:
             st.image(row["ArtworkURL"], use_container_width=True)
+            # POKEDEX-1a/1b/1c: still sprite for ids with no animated file
             st.markdown(
                 f'<div style="text-align:center;margin-top:6px;">'
-                f'<img src="{row["AnimatedGifURL"]}" width="96" style="image-rendering:pixelated;"/>'
+                f'<img src="{gif_url(int(row["Number"]))}" width="96" style="image-rendering:pixelated;"/>'
                 f'<br><span style="font-size:0.75rem;color:#888;">Battle sprite</span>'
                 f'</div>',
                 unsafe_allow_html=True,
@@ -952,8 +991,8 @@ for chunk_start in range(0, len(df_view), COLS):
 
             st.markdown(
                 f'<div class="{cell_cls}" style="border-color:{border_color};">'
-                f'<div class="poke-img-box">'
-                f'<img src="{r["AnimatedGifURL"]}"/>'
+                f'<div class="poke-img-box">'   # POKEDEX-1a: sprite via gif_url
+                f'<img src="{gif_url(int(r["Number"]))}"/>'
                 f'</div>'
                 f'<div class="poke-num">#{int(r["Number"]):04d}</div>'
                 f'<div class="poke-name">{r["Name"]}</div>'
