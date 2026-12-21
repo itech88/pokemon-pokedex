@@ -165,19 +165,19 @@ Feature: BR-003 Kid-Friendly Contextual Explanations
     Given a user views the Physical Traits tab for any Pokémon
     When they read the height
     Then they should see both the metric value (e.g., "0.7 m")
-    And a friendly comparison (e.g., "about as tall as a 7-year-old 🧒")
+    And a friendly comparison (e.g., "about as tall as a small child 🧒")
 
   Scenario: Weight is shown with a relatable real-world comparison
     Given a user views the Physical Traits tab for any Pokémon
     When they read the weight
     Then they should see both the metric value (e.g., "6.9 kg")
-    And a friendly comparison (e.g., "about as heavy as a big dog 🐕")
+    And a friendly comparison (e.g., "about as heavy as a small dog 🐶")
 
   Scenario: Catch difficulty uses star ratings not raw numbers
     Given a user views the Trainer Facts section
     When they read the catch difficulty
     Then they should see a star rating (e.g., "⭐⭐⭐⭐⭐ Very Easy")
-    And a percentage (e.g., "17.6% catch chance")
+    And the score (e.g., "Score: 45 out of 255"), never called a chance (POKEDEX-10)
     And a plain-English hint (e.g., "Higher = easier to catch")
 
   Scenario: Starting happiness uses emoji-labelled descriptions
@@ -209,7 +209,7 @@ Feature: BR-003 Kid-Friendly Contextual Explanations
   Acceptance Criteria:
     - All heights have a corresponding real-world comparison from HEIGHT_COMPS table
     - All weights have a corresponding real-world comparison from WEIGHT_COMPS table
-    - CaptureRate (0–255) is always converted to a star rating + percentage
+    - CaptureRate (0–255) is always shown as a star rating + score out of 255
     - BaseHappiness is always converted to a grumpy/neutral/happy label with emoji
     - Raw numbers are shown as secondary info, never as the primary display
 ```
@@ -234,13 +234,13 @@ Feature: BR-004 Type Battle Information
     Given a user views the Type Battle Info section for Bulbasaur
     When they read the offensive matchups
     Then they should see "🔴 Strong against:" followed by type badges
-    And those badges should include Ground, Rock, and Water
+    And those badges should include Ground, Rock, Water, Grass, and Fairy
 
   Scenario: Weak-to types are shown with clear visual indicator
     Given a user views the Type Battle Info section for Bulbasaur
     When they read the defensive matchups
     Then they should see "🔵 Weak to:" followed by type badges
-    And those badges should include Flying, Poison, Bug, Fire, and Ice
+    And those badges should be Flying, Fire, Ice, and Psychic, each marked 2× (POKEDEX-5)
 
   Scenario: Resistance types are shown
     Given a user views the Type Battle Info section
@@ -265,8 +265,8 @@ Feature: BR-004 Type Battle Information
     Then they should see text like "How Bulbasaur's Grass / Poison type performs in battles"
 
   Acceptance Criteria:
-    - StrongAgainst, WeakAgainst, ResistantTo, ImmuneFrom all displayed
-    - Data sourced from Types_Attributes.csv joined via pokemon_traits DuckDB view
+    - Strong against, weak to, resists and immune to all displayed, counting both types
+    - Data sourced from Types_Attributes.csv (raw_type_attrs), combined in app.py (POKEDEX-5)
     - Type badges match the TYPE_COLORS dict (18 colours defined in db.py)
     - Immune section only rendered when ImmuneFrom is non-empty
     - Caption always names the Pokémon and its type(s)
@@ -311,19 +311,18 @@ Feature: BR-005 Where to Catch It
     Then each row should show the area name and its encounter rate
     And higher encounter rates should indicate more common spawns
 
-  Scenario: Pokémon not found in the wild show a clear message
+  Scenario: Pokémon with no location data show a clear message
     Given a user views the "Where to Find It" section for Bulbasaur
     When the location section loads
     Then they should NOT see any region expanders
-    And they should see a message explaining the Pokémon is obtained another way
-    (e.g., "This Pokémon can't be found in the wild — it must be obtained another way!")
+    And they should see "We don't have location data for this Pokémon" (POKEDEX-6)
 
   Acceptance Criteria:
     - Locations sourced from raw_locations DuckDB table (Pokemon_Locations.csv)
     - Regions are grouped and shown as st.expander widgets
     - Columns displayed: Area Name, Encounter % (renamed from EncounterRate)
     - Empty location set → info box with clear plain-English message
-    - Max 3 region columns displayed side by side
+    - Every region shown, three side by side per row
 ```
 
 ---
@@ -347,7 +346,7 @@ Feature: BR-006 Data Accuracy — No False Locations
     Given the location data has been generated from PokéAPI
     When I check Charizard's (number 6) location rows
     Then there should be exactly 0 rows
-    And the Physical Traits tab should show the "not found in the wild" message
+    And the Physical Traits tab should show the "no location data" message
 
   Scenario: Gift-only starter Pokémon have no wild location data
     Given the location data has been generated from PokéAPI

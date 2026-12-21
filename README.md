@@ -15,6 +15,18 @@ streamlit run app.py
 
 The app builds its database automatically from the included CSV files on first launch.
 
+The app listens on `localhost` only, so other devices on your network cannot open it.
+
+## Run the tests
+
+In the same virtual environment (it must be named `.venv`):
+
+```bash
+pip install -r requirements-dev.txt
+playwright install chromium
+python -m pytest test_ui.py
+```
+
 ## What you can do
 
 - 🔍 **Search** by name
@@ -28,5 +40,6 @@ The app builds its database automatically from the included CSV files on first l
 1. Fork this repo on GitHub
 2. Go to [share.streamlit.io](https://share.streamlit.io) → New app
 3. Point at `app.py` — Streamlit Cloud installs `requirements.txt` automatically
+4. Remove `address = "localhost"` from `.streamlit/config.toml`, which limits the app to one computer
 
 Data from [PokéAPI](https://pokeapi.co/) — free and open.

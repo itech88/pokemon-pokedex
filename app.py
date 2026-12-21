@@ -222,9 +222,9 @@ GEN_COUNTS = df_all.groupby("Generation").size().to_dict()
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
-def type_badge(t: str) -> str:
+def type_badge(t: str, note: str = "") -> str:
     c = TYPE_COLORS.get(t, "#888")
-    return f'<span class="type-badge" style="background:{c};">{t}</span>'
+    return f'<span class="type-badge" style="background:{c};">{t}{" " + note if note else ""}</span>'
 
 def stat_color(v: int) -> str:
     if v >= 100: return "#5bde7a"
@@ -246,25 +246,26 @@ def stat_bar(label: str, val: int) -> str:
 
 # ── Physical Traits helpers ───────────────────────────────────────────────────
 
+# POKEDEX-7a/7b: each label must be true for every value in its range.
 HEIGHT_COMPS = [
-    (0.3,  "smaller than a house cat 🐱"),
-    (0.6,  "about the size of a toddler 👶"),
-    (1.0,  "about as tall as a 7-year-old 🧒"),
-    (1.4,  "about as tall as a 10-year-old 🧑"),
+    (0.3,  "no taller than a school ruler 📏"),
+    (0.6,  "shorter than a toddler 👶"),
+    (1.0,  "about as tall as a small child 🧒"),
+    (1.4,  "about as tall as a school kid 🧑"),
     (1.7,  "about as tall as a grown-up 🧍"),
-    (2.5,  "taller than a basketball hoop 🏀"),
-    (5.0,  "as tall as a double-decker bus 🚌"),
-    (10.0, "as tall as a 3-story building 🏢"),
-    (float("inf"), "absolutely ENORMOUS 🌋"),
+    (2.5,  "taller than most grown-ups 🧍"),
+    (5.0,  "taller than a door 🚪"),
+    (10.0, "taller than a double-decker bus 🚌"),
+    (float("inf"), "taller than a 3-story building 🏢"),
 ]
 WEIGHT_COMPS = [
-    (1,    "lighter than a water bottle 💧"),
-    (5,    "about as heavy as a house cat 🐱"),
-    (15,   "about as heavy as a big dog 🐕"),
-    (40,   "about as heavy as a panda bear 🐼"),
-    (100,  "about as heavy as a motorbike 🏍️"),
-    (500,  "about as heavy as a horse 🐴"),
-    (1000, "about as heavy as a car 🚗"),
+    (1,    "no heavier than a big bottle of water 💧"),
+    (5,    "about as heavy as a cat or kitten 🐱"),
+    (15,   "about as heavy as a small dog 🐶"),
+    (40,   "about as heavy as a school kid 🧒"),
+    (100,  "about as heavy as a teenager or grown-up 🧍"),
+    (500,  "about as heavy as a pony or horse 🐴"),
+    (1000, "about as heavy as a big cow or bull 🐂"),
     (float("inf"), "heavier than most things you know 🏔️"),
 ]
 GROWTH_ICONS = {
@@ -299,11 +300,11 @@ def _compare(val: float, table: list) -> str:
 
 
 def _catch_label(rate: int) -> str:
-    pct = round(rate / 255 * 100, 1)
+    # POKEDEX-10a: the score is not a chance (health and the ball used matter too)
     for threshold, label in CATCH_LABELS:
         if rate <= threshold:
-            return f"{label}  ({pct}% catch chance)"
-    return f"💀 Very Hard  ({pct}% catch chance)"
+            break
+    return f"{label} — Score: {rate} out of 255"
 
 
 def _happiness_label(val: int) -> str:
@@ -328,10 +329,38 @@ def _gender_html(rate: int) -> str:
     )
 
 
-def _type_badges_from_str(types_str: str | None) -> str:
-    if not types_str:
+MULTIPLIER_LABELS = {4: "4×", 2: "2×", 0.5: "½×", 0.25: "¼×"}
+
+
+def type_matchups(chart: dict, types: list[str]) -> tuple[list, dict, dict, list]:
+    """POKEDEX-5a/5b: battle matchups that count every type a Pokémon has.
+
+    `chart` maps a type to its (strong, weak, resist, immune) sets. The chart lists
+    only non-neutral pairs, so a pair it does not list does normal (1×) damage.
+    Returns (strong against, weak to {type: ×}, resists {type: ×}, immune to).
+    """
+    damage = {}
+    for attacker in chart:
+        damage[attacker] = 1.0
+        for t in types:
+            _, weak, resist, immune = chart[t]
+            damage[attacker] *= (
+                0 if attacker in immune else 2 if attacker in weak else 0.5 if attacker in resist else 1
+            )
+    strong = [t for t in chart if any(t in chart[own][0] for own in types)]
+    # Strongest effect first: 4× before 2×, ¼× before ½×
+    weak_to = {t: m for t, m in sorted(damage.items(), key=lambda kv: -kv[1]) if m > 1}
+    resists = {t: m for t, m in sorted(damage.items(), key=lambda kv: kv[1]) if 0 < m < 1}
+    return strong, weak_to, resists, [t for t, m in damage.items() if m == 0]
+
+
+def _type_badges(types) -> str:
+    """Badges for a list of types, or for a {type: multiplier} dict."""
+    if not types:
         return '<span style="color:#666;">None</span>'
-    return " ".join(type_badge(t.strip()) for t in types_str.split(";") if t.strip())
+    if isinstance(types, dict):
+        return " ".join(type_badge(t, MULTIPLIER_LABELS[m]) for t, m in types.items())
+    return " ".join(type_badge(t) for t in types)
 
 
 def _section(title: str) -> None:
@@ -347,10 +376,10 @@ def render_traits_tab(row, sel_num: int) -> None:
     """Render the full Physical Traits tab content."""
     con = get_con()
 
-    # Determine up-front whether this Pokémon has any genuine wild encounters.
+    # Determine up-front whether we have any wild-encounter rows for this Pokémon.
     # CaptureRate exists in PokéAPI for every species (it's an internal game formula
-    # value), but it is only meaningful to show when the Pokémon can actually be
-    # found and caught in the wild. If WildLocations == 0, hide the catch gauge.
+    # value), but it is only shown when the data has a wild location. No rows means
+    # the data is missing or there is none: we cannot tell which (POKEDEX-6a).
     wild_count = con.sql(
         f"SELECT COUNT(*) FROM raw_locations WHERE Number = {sel_num}"
     ).fetchone()[0]
@@ -386,7 +415,7 @@ def render_traits_tab(row, sel_num: int) -> None:
             f'**⚖️ Weight:** {w:.1f} kg — *{_compare(w, WEIGHT_COMPS)}*'
         )
         # Gender bar
-        rate = int(row.get("GenderRate") or -1)
+        rate = int(row["GenderRate"])   # POKEDEX-4a/4b: 0 = all male, -1 = genderless
         st.markdown("**⚤ Gender:**")
         st.markdown(_gender_html(rate), unsafe_allow_html=True)
 
@@ -395,11 +424,8 @@ def render_traits_tab(row, sel_num: int) -> None:
     col_c, col_d = st.columns(2)
 
     with col_c:
-        # Catch difficulty — only shown for Pokémon that actually appear in the wild.
-        # CaptureRate exists in PokéAPI for all species but has no meaning for
-        # Pokémon that cannot be encountered (gifts, evolutions, legendaries obtained
-        # through scripted events). Showing it for Charizard, e.g., would falsely
-        # imply it can be caught, which it cannot.
+        # Catch difficulty — only shown when the data has a wild location. Showing it
+        # for Charizard, e.g., would imply it can be caught in the wild.
         st.markdown("**🎯 Catch Difficulty:**")
         if has_wild:
             catch = int(row.get("CaptureRate") or 0)
@@ -416,7 +442,7 @@ def render_traits_tab(row, sel_num: int) -> None:
         else:
             st.markdown(
                 '<div style="font-size:0.88rem;color:#888;font-style:italic;margin-top:4px;">'
-                '🚫 Not applicable — this Pokémon cannot be found in the wild.'
+                'Not shown, because we don\'t have wild location data for this Pokémon.'
                 '</div>',
                 unsafe_allow_html=True,
             )
@@ -503,10 +529,14 @@ def render_traits_tab(row, sel_num: int) -> None:
     ).df()
 
     if locs_df.empty:
-        st.info("🚫 This Pokémon can't be found in the wild — it must be obtained another way! (Gift, trade, or evolution)")
+        # POKEDEX-6a: no rows means no data, not "can't be found in the wild"
+        st.info("🗺️ We don't have location data for this Pokémon.")
     else:
         regions = locs_df["Region"].unique()
-        region_cols = st.columns(min(len(regions), 3))
+        # POKEDEX-6b: show every region, in rows of three
+        region_cols = []
+        for _ in range(0, len(regions), 3):
+            region_cols += st.columns(3)
         for col, region in zip(region_cols, regions):
             with col:
                 region_data = locs_df[locs_df["Region"] == region][["AreaName", "EncounterRate"]]
@@ -518,30 +548,35 @@ def render_traits_tab(row, sel_num: int) -> None:
 
     # ── Section 5: Type Battle Info ───────────────────────────────────────────
     _section("⚔️ Type Battle Info")
-    traits_row = con.sql(
-        f"SELECT StrongAgainst, WeakAgainst, ResistantTo, ImmuneFrom "
-        f"FROM pokemon_traits WHERE Number = {sel_num}"
-    ).fetchone()
+    # POKEDEX-5a/5b: combine both types here; the pokemon_traits view uses Type1 only
+    chart = {
+        name: tuple(set((types or "").split(";")) - {""} for types in lists)
+        for name, *lists in con.sql(
+            "SELECT TypeName, StrongAgainst, WeakAgainst, ResistantTo, ImmuneFrom "
+            "FROM raw_type_attrs ORDER BY TypeName"
+        ).fetchall()
+    }
 
     type1 = str(row.get("Type1") or "")
     type2 = str(row.get("Type2") or "")
     type_desc = f"{type1}" + (f" / {type2}" if type2 else "")
     st.caption(f"How {row['Name']}'s **{type_desc}** type performs in battles:")
 
-    if traits_row:
-        strong, weak, resist, immune = traits_row
+    own_types = [t for t in (type1, type2) if t]
+    if own_types and all(t in chart for t in own_types):
+        strong, weak, resist, immune = type_matchups(chart, own_types)
         col_e, col_f = st.columns(2)
         with col_e:
             st.markdown("🔴 **Strong against:**")
-            st.markdown(_type_badges_from_str(strong), unsafe_allow_html=True)
+            st.markdown(_type_badges(strong), unsafe_allow_html=True)
             st.markdown("<br>🟡 **Resists hits from:**", unsafe_allow_html=True)
-            st.markdown(_type_badges_from_str(resist), unsafe_allow_html=True)
+            st.markdown(_type_badges(resist), unsafe_allow_html=True)
         with col_f:
             st.markdown("🔵 **Weak to:**")
-            st.markdown(_type_badges_from_str(weak), unsafe_allow_html=True)
+            st.markdown(_type_badges(weak), unsafe_allow_html=True)
             if immune:
                 st.markdown("<br>⚫ **Immune to (no damage!):**", unsafe_allow_html=True)
-                st.markdown(_type_badges_from_str(immune), unsafe_allow_html=True)
+                st.markdown(_type_badges(immune), unsafe_allow_html=True)
     else:
         st.markdown("*Type battle data not available.*")
 

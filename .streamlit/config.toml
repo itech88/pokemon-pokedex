@@ -5,5 +5,9 @@ secondaryBackgroundColor = "#1a1d23"
 textColor = "#fafafa"
 font = "sans serif"
 
+# POKEDEX-8a: only this computer can open the app
+[server]
+address = "localhost"
+
 [browser]
 gatherUsageStats = false

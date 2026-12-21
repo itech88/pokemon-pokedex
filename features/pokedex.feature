@@ -1,9 +1,10 @@
 # Executable scenarios for area POKEDEX.
 # Story: product/stories/POKEDEX.md
 # Decision: none — back-filled for shipped behaviour under the DEC-003 chain (no product decision governs it).
-# Automated in: test_ui.py (Playwright). Each test cites its scenario ID in its docstring.
+# Automated in: test_ui.py (Playwright), except POKEDEX-9a, which is checked by hand in a new environment.
+# Each test cites its scenario ID in its docstring.
 
-Feature: Sprites and navigation in the Pokédex
+Feature: The visual Pokédex
 
   # POKEDEX-1 · DEC-003
   Scenario: POKEDEX-1a A Pokémon with no animated sprite shows its still sprite
@@ -81,3 +82,63 @@ Feature: Sprites and navigation in the Pokédex
     Given I am viewing Generation I
     When I search for "CHARM"
     Then Charmander (#4) is selected
+
+  # POKEDEX-4 · DEC-003
+  Scenario: POKEDEX-4a An all-male Pokémon
+    When I open Physical Traits for Tauros (#128)
+    Then I see "♂ 100%" and not "Genderless"
+
+  # POKEDEX-4 · DEC-003
+  Scenario: POKEDEX-4b A genderless Pokémon
+    When I open Physical Traits for Magnemite (#81)
+    Then I see "Genderless"
+
+  # POKEDEX-5 · DEC-003
+  Scenario: POKEDEX-5a A dual-type Pokémon
+    When I open Physical Traits for Charizard (#6)
+    Then it is weak to Rock (4×), Water (2×) and Electric (2×)
+    And it resists Bug and Grass (¼×), and Fighting, Steel, Fire and Fairy (½×)
+    And it is immune to Ground
+    And its attacks are strong against Bug, Steel, Grass, Ice and Fighting
+
+  # POKEDEX-5 · DEC-003
+  Scenario: POKEDEX-5b A single-type Pokémon
+    When I open Physical Traits for Pikachu (#25)
+    Then it is weak to Ground (2×) only
+
+  # POKEDEX-6 · DEC-003
+  Scenario: POKEDEX-6a No location data
+    When I open Physical Traits for Sprigatito (#906)
+    Then I see "We don't have location data for this Pokémon"
+    And nothing says it can't be found in the wild
+
+  # POKEDEX-6 · DEC-003
+  Scenario: POKEDEX-6b More than three regions
+    When I open Physical Traits for Caterpie (#10)
+    Then I see Alola, Johto, Kalos, Kanto and Sinnoh
+
+  # POKEDEX-7 · DEC-003
+  Scenario: POKEDEX-7a Height
+    When I open Physical Traits for Venusaur (#3, 2.0 m)
+    Then I see "taller than most grown-ups"
+
+  # POKEDEX-7 · DEC-003
+  Scenario: POKEDEX-7b Weight
+    When I view a Pokémon that weighs 15 to 40 kg
+    Then it is not compared to a panda bear
+
+  # POKEDEX-8 · DEC-003
+  Scenario: POKEDEX-8a Local only
+    When I start the app with its normal settings
+    Then it listens on localhost only
+
+  # POKEDEX-9 · DEC-003
+  Scenario: POKEDEX-9a Fresh install
+    Given a new environment built from the documented install steps
+    Then the full test suite runs
+
+  # POKEDEX-10 · DEC-003
+  Scenario: POKEDEX-10a Catch score
+    When I open Physical Traits for Rattata (#19)
+    Then I see "Very Easy" and "Score: 255 out of 255"
+    And I do not see "% catch chance"

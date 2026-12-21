@@ -149,26 +149,26 @@ sequenceDiagram
 
   Note over ST: Tab change is handled client-side<br/>by Streamlit's tab widget —<br/>no full rerun unless state changes
 
-  ST->>DB: SELECT StrongAgainst, WeakAgainst, ResistantTo, ImmuneFrom\nFROM pokemon_traits WHERE Number = {sel_num}
-  DB-->>ST: 1 row (type attributes via LEFT JOIN raw_type_attrs)
+  ST->>DB: SELECT TypeName, StrongAgainst, WeakAgainst, ResistantTo, ImmuneFrom\nFROM raw_type_attrs
+  DB-->>ST: 18 rows (one per type)
 
   ST->>DB: SELECT AbilityName, IsHidden\nFROM raw_abilities WHERE Number = {sel_num}\nORDER BY IsHidden
   DB-->>ST: 1–3 rows (abilities for this Pokémon)
 
   ST->>DB: SELECT Region, AreaName, EncounterRate\nFROM raw_locations WHERE Number = {sel_num}\nORDER BY Region, EncounterRate DESC
-  DB-->>ST: 0–N rows (wild encounter areas, or empty for gift-only)
+  DB-->>ST: 0–N rows (wild encounter areas, or empty when there is no data)
 
   ST->>ST: render Body Facts section\n(height comparison, weight comparison, gender bar)
   ST->>ST: render Trainer Facts section\n(catch difficulty gauge, XP bar, happiness label, growth rate)
   ST->>ST: render Abilities section\n(green badges for normal, gold badge for hidden)
 
   alt Pokémon has 0 location rows
-    ST->>ST: render "can't be found in the wild" info box
+    ST->>ST: render "no location data" info box
   else Pokémon has locations
     ST->>ST: render expandable region sections
   end
 
-  ST->>ST: render Type Battle Info section\n(type badges from semicolon-delimited strings)
+  ST->>ST: render Type Battle Info section\n(both types combined from raw_type_attrs)
   ST-->>User: Physical Traits tab content rendered
 ```
 

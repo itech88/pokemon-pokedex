@@ -11,6 +11,7 @@ Requires: playwright  (pip install playwright && playwright install chromium)
 """
 
 import re
+import socket
 import subprocess
 import time
 import urllib.request
@@ -74,6 +75,8 @@ def page(browser_ctx, running_app):
     """Fresh page that navigates to the app root before each test."""
     pg = browser_ctx.new_page()
     pg.goto(running_app, wait_until="networkidle", timeout=20_000)
+    # A cold start can take longer than any fixed wait: wait for the last card instead.
+    pg.get_by_role("button", name="Explore Generation IX").wait_for(timeout=60_000)
     time.sleep(2)
     yield pg
     pg.close()
@@ -153,14 +156,21 @@ def test_back_button_returns_to_selection(page: Page):
     assert len(btns) == 9, "Back button did not return to game selection screen"
 
 
+def click_card(page: Page, number: int) -> None:
+    """Open a Gen I Pokémon from the grid while Bulbasaur (#1) is selected.
+
+    The selected card's button reads "✓ Selected", so it is missing from the
+    "View →" list: #N is at index N-2, not N-1. The check proves the right one opened.
+    """
+    page.locator("button", has_text="View →").nth(number - 2).click()
+    time.sleep(RERUN_WAIT)
+    assert selected_number(page) == number
+
+
 def test_card_click_updates_detail_panel(page: Page):
     """Clicking Charmander's card changes the detail panel to show Charmander."""
     enter_gen1(page)
-    # Charmander is the 4th Pokémon (#4); its card button is the 4th 'View →'
-    view_btns = page.locator("button", has_text="View →").all()
-    assert len(view_btns) >= 4, "Not enough View → buttons found"
-    view_btns[3].click()  # index 3 = Charmander
-    time.sleep(RERUN_WAIT)
+    click_card(page, 4)
     content = page.content()
     assert "Charmander" in content, "Detail panel did not update to Charmander"
     # That card's button should now say ✓ Selected
@@ -212,15 +222,11 @@ def test_charizard_not_in_wild_locations(page: Page):
     included in the location CSV without method filtering.
 
     After the fix, Charizard's Physical Traits tab must show the
-    'can't be found in the wild' message — not any region expanders.
+    'no location data' message (POKEDEX-6a) — not any region expanders.
     """
     enter_gen1(page)
 
-    # Charizard is card index 5 (#6) — click it
-    view_btns = page.locator("button", has_text="View →").all()
-    assert len(view_btns) >= 6, "Not enough cards in Gen I"
-    view_btns[5].click()
-    time.sleep(RERUN_WAIT)
+    click_card(page, 6)
 
     # Open Physical Traits tab
     page.locator("[role='tab']", has_text="Physical Traits").first.click()
@@ -228,8 +234,8 @@ def test_charizard_not_in_wild_locations(page: Page):
 
     content = page.content()
     # Must show the no-locations message
-    assert "obtained another way" in content or "can't be found" in content, (
-        "Charizard should show the 'can't be found in the wild' message "
+    assert "have location data for this Pokémon" in content, (
+        "Charizard should show the 'no location data' message "
         "but no such text was found — the location bug may have returned"
     )
     # Must NOT show Kanto as a wild location section
@@ -250,17 +256,13 @@ def test_rattata_has_valid_wild_locations(page: Page):
     """
     enter_gen1(page)
 
-    # Rattata is card index 18 (#19)
-    view_btns = page.locator("button", has_text="View →").all()
-    assert len(view_btns) >= 19, "Not enough cards in Gen I"
-    view_btns[18].click()
-    time.sleep(RERUN_WAIT)
+    click_card(page, 19)
 
     page.locator("[role='tab']", has_text="Physical Traits").first.click()
     time.sleep(2)
 
     content = page.content()
-    assert "obtained another way" not in content and "can't be found" not in content, (
+    assert "have location data for this Pokémon" not in content, (
         "Rattata should have real location data — the WILD_METHODS filter "
         "may be excluding 'walk' or 'overworld' encounters incorrectly"
     )
@@ -276,33 +278,27 @@ def test_charizard_catch_difficulty_not_shown(page: Page):
 
     Root cause: CaptureRate (45 for Charizard) exists in PokéAPI for every species
     as an internal formula value. For Pokémon with 0 wild location rows the gauge
-    has no meaning — showing '5 stars, Very Easy, 17.6%' implies Charizard can be
-    caught in the wild, which it cannot. The fix gates the catch gauge on has_wild.
+    is hidden: showing a rating implies Charizard can be caught in the wild, which
+    the data does not support. The fix gates the catch gauge on has_wild.
     """
     enter_gen1(page)
 
-    view_btns = page.locator("button", has_text="View →").all()
-    assert len(view_btns) >= 6, "Not enough cards in Gen I"
-    view_btns[5].click()   # index 5 = Charizard (#6)
-    time.sleep(RERUN_WAIT)
+    click_card(page, 6)
 
     page.locator("[role='tab']", has_text="Physical Traits").first.click()
     time.sleep(2)
 
     content = page.content()
 
-    # Must NOT show a star rating or catch chance percentage
-    assert "catch chance" not in content, (
-        "Charizard should not show a catch chance percentage — "
-        "it cannot be found in the wild so the catch rate is meaningless"
-    )
+    # Must NOT show a star rating or catch score
+    assert "out of 255" not in content, "Charizard should not show a catch score"
     assert "Very Easy" not in content and "Very Hard" not in content, (
         "Charizard should not show a catch difficulty star label"
     )
 
-    # Must show the 'not applicable' message instead
-    assert "Not applicable" in content or "cannot be found in the wild" in content, (
-        "Charizard's catch difficulty section should explain it is not applicable"
+    # Must say why it is hidden instead (POKEDEX-6a)
+    assert "have wild location data for this Pokémon" in content, (
+        "Charizard's catch difficulty section should explain why it is not shown"
     )
 
 
@@ -313,21 +309,19 @@ def test_rattata_catch_difficulty_shown(page: Page):
     """
     enter_gen1(page)
 
-    view_btns = page.locator("button", has_text="View →").all()
-    assert len(view_btns) >= 19, "Not enough cards in Gen I"
-    view_btns[18].click()   # index 18 = Rattata (#19)
-    time.sleep(RERUN_WAIT)
+    click_card(page, 19)
 
     page.locator("[role='tab']", has_text="Physical Traits").first.click()
     time.sleep(2)
 
     content = page.content()
-    assert "catch chance" in content, (
-        "Rattata should show a catch chance percentage — "
-        "it is a genuine wild Pokémon and the catch rate is meaningful"
+    # POKEDEX-10a: a score, never a false percentage chance
+    assert "Very Easy" in content and "Score: 255 out of 255" in content, (
+        "Rattata should show its catch rating and score"
     )
-    assert "Not applicable" not in content, (
-        "Rattata should NOT show the 'not applicable' catch message"
+    assert "catch chance" not in content, "The catch score must not be called a chance"
+    assert "have wild location data for this Pokémon" not in content, (
+        "Rattata should NOT show the 'no wild location data' catch message"
     )
 
 
@@ -608,3 +602,93 @@ def test_pokedex_3c_search_ignores_capitals(page: Page):
     enter_gen1(page)
     select_by_search(page, "CHARM")
     assert selected_number(page) == 4
+
+
+# ── POKEDEX-4 to POKEDEX-8 scenarios (POKEDEX-10a: see the Rattata catch test) ─
+
+def traits_text(page: Page, roman: str, name: str) -> str:
+    """Open a Pokémon's Physical Traits tab and return that tab's text."""
+    enter_gen(page, roman)
+    select_by_search(page, name)
+    page.locator("[role='tab']", has_text="Physical Traits").first.click()
+    time.sleep(2)
+    panel = page.locator("[role='tabpanel']", has_text="Body Facts").first
+    return panel.text_content().replace("’", "'")
+
+
+def badges(text: str, start: str, end: str) -> dict[str, str]:
+    """{type: multiplier} for the badges between two headings in the matchup section."""
+    part = text.split(start, 1)[1].split(end, 1)[0]
+    return dict(re.findall(r"([A-Z][a-z]+)(?: ([24½¼]×))?", part))
+
+
+def test_pokedex_4a_all_male(page: Page):
+    """POKEDEX-4a: Tauros (#128) is all male, not genderless."""
+    text = traits_text(page, "I", "Tauros")
+    assert "♂ 100%" in text
+    assert "Genderless" not in text
+
+
+def test_pokedex_4b_genderless(page: Page):
+    """POKEDEX-4b: Magnemite (#81) is genderless."""
+    assert "Genderless" in traits_text(page, "I", "Magnemite")
+
+
+def test_pokedex_5a_dual_type_matchups(page: Page):
+    """POKEDEX-5a: Charizard's matchups count both Fire and Flying."""
+    text = traits_text(page, "I", "Charizard")
+    assert badges(text, "Weak to:", "Immune to") == {"Rock": "4×", "Water": "2×", "Electric": "2×"}
+    assert badges(text, "Resists hits from:", "🔵") == {
+        "Bug": "¼×", "Grass": "¼×", "Fighting": "½×", "Steel": "½×", "Fire": "½×", "Fairy": "½×",
+    }
+    assert set(badges(text, "(no damage!):", "\0")) == {"Ground"}
+    assert set(badges(text, "Strong against:", "🟡")) == {"Bug", "Steel", "Grass", "Ice", "Fighting"}
+
+
+def test_pokedex_5b_single_type_matchups(page: Page):
+    """POKEDEX-5b: Pikachu is weak to Ground (2×) only, and immune to nothing."""
+    text = traits_text(page, "I", "Pikachu")
+    assert "Immune to" not in text
+    assert badges(text, "Weak to:", "\0") == {"Ground": "2×"}
+
+
+def test_pokedex_6a_no_location_data(page: Page):
+    """POKEDEX-6a: Sprigatito (#906) has no location rows; the page says so, no more."""
+    text = traits_text(page, "IX", "Sprigatito")
+    assert "We don't have location data for this Pokémon" in text
+    assert "be found in the wild" not in text
+
+
+def test_pokedex_6b_every_region_shown(page: Page):
+    """POKEDEX-6b: Caterpie (#10) shows all five of its regions."""
+    text = traits_text(page, "I", "Caterpie")
+    assert re.findall(r"📍 (\w+)", text) == ["Alola", "Johto", "Kalos", "Kanto", "Sinnoh"]
+
+
+def test_pokedex_7a_height_comparison(page: Page):
+    """POKEDEX-7a: Venusaur (2.0 m) is taller than most grown-ups."""
+    text = traits_text(page, "I", "Venusaur")
+    assert "2.0 m" in text and "taller than most grown-ups" in text
+
+
+def test_pokedex_7b_weight_comparison(page: Page):
+    """POKEDEX-7b: Charmeleon (19.0 kg) is not compared to a panda bear."""
+    text = traits_text(page, "I", "Charmeleon")
+    assert "19.0 kg" in text and "about as heavy as a school kid" in text
+    assert "panda" not in text
+
+
+def test_pokedex_8a_local_only(running_app):
+    """POKEDEX-8a: the app answers on localhost and refuses this machine's network address."""
+    with socket.create_connection(("localhost", PORT), timeout=2):
+        pass
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.connect(("192.0.2.1", 9))   # picks the outgoing address; sends nothing
+        except OSError:
+            pytest.skip("No network address to test against")
+        lan_ip = probe.getsockname()[0]
+    if lan_ip.startswith("127."):
+        pytest.skip("No network address to test against")
+    with pytest.raises(OSError):
+        socket.create_connection((lan_ip, PORT), timeout=2).close()
