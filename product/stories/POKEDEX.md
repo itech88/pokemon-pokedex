@@ -135,3 +135,150 @@ Scenario: POKEDEX-3c Ordinary searches still ignore capital letters
   When I search for "CHARM"
   Then Charmander (#4) is selected
 ```
+
+---
+
+## POKEDEX-4 — Gender is right for all-male Pokémon
+
+**Status:** APPROVED (owner, 2026-12-21, by 07:46Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-4 to POKEDEX-10, one branch and PR").
+
+**As** a young Pokémon fan,
+**I want** the real gender split,
+**so that** I'm not told a male Pokémon has no gender.
+
+**Context.** A gender rate of 0 means all male and -1 means genderless. The code turned 0 into -1, so 26 all-male species showed "Genderless".
+
+```gherkin
+Scenario: POKEDEX-4a An all-male Pokémon
+  When I open Physical Traits for Tauros (#128)
+  Then I see "♂ 100%" and not "Genderless"
+
+Scenario: POKEDEX-4b A genderless Pokémon
+  When I open Physical Traits for Magnemite (#81)
+  Then I see "Genderless"
+```
+
+---
+
+## POKEDEX-5 — Matchups use both types
+
+**Status:** APPROVED (owner, 2026-12-21, by 07:46Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-4 to POKEDEX-10, one branch and PR").
+
+**As** a young Pokémon fan,
+**I want** matchups that count both types,
+**so that** I choose the right Pokémon for a battle.
+
+**Context.** Matchups used the first type only, so all 526 dual-type Pokémon were wrong or incomplete. Abilities that change matchups (such as Levitate) are not counted.
+
+```gherkin
+Scenario: POKEDEX-5a A dual-type Pokémon
+  When I open Physical Traits for Charizard (#6)
+  Then it is weak to Rock (4×), Water (2×) and Electric (2×)
+  And it resists Bug and Grass (¼×), and Fighting, Steel, Fire and Fairy (½×)
+  And it is immune to Ground
+  And its attacks are strong against Bug, Steel, Grass, Ice and Fighting
+
+Scenario: POKEDEX-5b A single-type Pokémon
+  When I open Physical Traits for Pikachu (#25)
+  Then it is weak to Ground (2×) only
+```
+
+---
+
+## POKEDEX-6 — Locations are complete and honest
+
+**Status:** APPROVED (owner, 2026-12-21, by 07:46Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-4 to POKEDEX-10, one branch and PR").
+
+**As** a young Pokémon fan,
+**I want** every known region, and to be told when data is missing,
+**so that** I'm not misled about where to look.
+
+**Context.** 383 Pokémon have no location rows, including all 216 of Generations VIII and IX, and were described as impossible to find in the wild. Only three regions were shown, so 229 Pokémon lost some.
+
+```gherkin
+Scenario: POKEDEX-6a No location data
+  When I open Physical Traits for Sprigatito (#906)
+  Then I see "We don't have location data for this Pokémon"
+  And nothing says it can't be found in the wild
+
+Scenario: POKEDEX-6b More than three regions
+  When I open Physical Traits for Caterpie (#10)
+  Then I see Alola, Johto, Kalos, Kanto and Sinnoh
+```
+
+---
+
+## POKEDEX-7 — Size comparisons are true
+
+**Status:** APPROVED (owner, 2026-12-21, by 07:46Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-4 to POKEDEX-10, one branch and PR").
+
+**As** a young Pokémon fan,
+**I want** true comparisons,
+**so that** I can picture the real size.
+
+**Context.** 123 Pokémon of 1.8–2.5 m were called "taller than a basketball hoop" (3.05 m), and "panda bear" was used for 15–40 kg. Every label was checked against its whole range.
+
+```gherkin
+Scenario: POKEDEX-7a Height
+  When I open Physical Traits for Venusaur (#3, 2.0 m)
+  Then I see "taller than most grown-ups"
+
+Scenario: POKEDEX-7b Weight
+  When I view a Pokémon that weighs 15 to 40 kg
+  Then it is not compared to a panda bear
+```
+
+---
+
+## POKEDEX-8 — Only this computer can open the app
+
+**Status:** APPROVED (owner, 2026-12-21, by 07:46Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-4 to POKEDEX-10, one branch and PR").
+
+**As** the owner,
+**I want** the app closed to other devices on my network,
+**so that** it stays private.
+
+**Context.** Without a server address Streamlit listens on every network interface.
+
+```gherkin
+Scenario: POKEDEX-8a Local only
+  When I start the app with its normal settings
+  Then it listens on localhost only
+```
+
+---
+
+## POKEDEX-9 — A fresh install can run the tests
+
+**Status:** APPROVED (owner, 2026-12-21, by 07:46Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-4 to POKEDEX-10, one branch and PR").
+
+**As** the owner,
+**I want** test packages listed at fixed versions,
+**so that** the frozen version can be checked later.
+
+**Context.** pytest and playwright were installed by hand and listed nowhere. Checked by hand in a new environment, not by an automated test.
+
+```gherkin
+Scenario: POKEDEX-9a Fresh install
+  Given a new environment built from the documented install steps
+  Then the full test suite runs
+```
+
+---
+
+## POKEDEX-10 — No false catch chance
+
+**Status:** APPROVED (owner, 2026-12-21, by 07:46Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-4 to POKEDEX-10, one branch and PR").
+
+**As** a young Pokémon fan,
+**I want** an honest catch rating,
+**so that** I know what to expect.
+
+**Context.** The app showed the catch score divided by 255 as "% catch chance". The real chance also depends on health and the ball used.
+
+```gherkin
+Scenario: POKEDEX-10a Catch score
+  When I open Physical Traits for Rattata (#19)
+  Then I see "Very Easy" and "Score: 255 out of 255"
+  And I do not see "% catch chance"
+```

@@ -260,12 +260,12 @@ Feature: Physical Traits Tab
   Scenario: Height is shown with a real-world comparison
     When I view the Body Facts section
     Then I should see Bulbasaur's height as "0.7 m"
-    And I should see a comparison like "about as tall as a 7-year-old"
+    And I should see a comparison like "about as tall as a small child"
 
   Scenario: Weight is shown with a real-world comparison
     When I view the Body Facts section
     Then I should see Bulbasaur's weight as "6.9 kg"
-    And I should see a comparison like "about as heavy as a big dog"
+    And I should see a comparison like "about as heavy as a small dog"
 
   Scenario: Body colour is shown as a coloured pill badge
     When I view the Body Facts section
@@ -288,11 +288,11 @@ Feature: Physical Traits Tab
 
   # ── Trainer Facts ───────────────────────────────────────────────────────────
 
-  Scenario: Catch difficulty is shown as a star rating and percentage for wild Pokémon
+  Scenario: Catch difficulty is shown as a star rating and score for wild Pokémon
     When I view the Trainer Facts section for Rattata (a genuinely wild Pokémon)
     Then I should see a catch difficulty gauge bar
     And I should see a star rating like "⭐⭐⭐⭐⭐ Very Easy"
-    And I should see a catch percentage like "100% catch chance"
+    And I should see "Score: 255 out of 255", never called a chance (POKEDEX-10)
 
   Scenario: Very hard to catch wild Pokémon show low catch difficulty
     Given I have selected a Pokémon that is both wild AND hard to catch
@@ -308,13 +308,13 @@ Feature: Physical Traits Tab
     Given I have selected Charizard (which has 0 wild encounter locations)
     When I view the Trainer Facts section
     Then I should NOT see any catch percentage or star rating
-    And I should see a message like "Not applicable — this Pokémon cannot be found in the wild"
+    And I should see that we don't have wild location data for this Pokémon (POKEDEX-6)
 
   Scenario: Bulbasaur and other gift-only starters also hide catch difficulty
     Given I have selected Bulbasaur (which is received as a gift, never wild)
     When I view the Trainer Facts section
     Then I should NOT see a catch difficulty gauge
-    And I should see the "not applicable" message
+    And I should see the "no wild location data" message
 
   Scenario: Starting happiness is shown with an emoji label
     When I view the Trainer Facts section
@@ -356,31 +356,31 @@ Feature: Physical Traits Tab
     Then I should see expandable region sections (Kanto, Johto, etc.)
     And each section should list area names and encounter rates
 
-  Scenario: Gift-only Pokémon display a special "not found in wild" message
+  Scenario: Pokémon with no location data display a clear message
     Given I have selected Bulbasaur
     When I view the "Where to Find It" section
-    Then I should see a message containing "can't be found in the wild" or "obtained another way"
+    Then I should see "We don't have location data for this Pokémon" (POKEDEX-6)
     And I should not see any region expanders
 
   Scenario: Charizard is not shown as a wild encounter — regression test
     Given I have selected Charizard
     When I view the "Where to Find It" section
-    Then I should see the "not found in the wild" message
+    Then I should see the "no location data" message
     And "Kanto" should not appear in the location section
 
   # ── Type Battle Info ────────────────────────────────────────────────────────
 
   Scenario: Type strengths are shown as coloured type badges
     When I view the Type Battle Info section
-    Then I should see "🔴 Strong against:" followed by Ground, Rock, and Water badges
+    Then I should see "🔴 Strong against:" followed by Ground, Rock, Water, Grass, and Fairy badges
 
   Scenario: Type weaknesses are shown as coloured type badges
     When I view the Type Battle Info section
-    Then I should see "🔵 Weak to:" followed by Flying, Poison, Bug, Fire, and Ice badges
+    Then I should see "🔵 Weak to:" followed by Flying, Fire, Ice, and Psychic badges, each marked 2× (POKEDEX-5)
 
   Scenario: Type resistances are shown
     When I view the Type Battle Info section
-    Then I should see "🟡 Resists hits from:" followed by Ground, Water, Grass, and Electric badges
+    Then I should see "🟡 Resists hits from:" followed by Grass (¼×), Fighting, Water, Electric, and Fairy (½×) badges
 
   Scenario: Type immunities are shown when applicable
     Given I have selected Gastly (Ghost type)
@@ -404,7 +404,7 @@ Feature: Location Data Accuracy
   Scenario: Charizard has no wild encounter locations — regression for overworld-flying-special bug
     Given I query the location data for Pokémon number 6 (Charizard)
     Then the location table should return 0 rows
-    And the Physical Traits tab should show the "not in the wild" message
+    And the Physical Traits tab should show the "no location data" message
 
   Scenario: Rattata has genuine wild encounter locations
     Given I query the location data for Pokémon number 19 (Rattata)

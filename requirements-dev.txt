@@ -1,0 +1,4 @@
+# POKEDEX-9a: everything needed to run test_ui.py
+-r requirements.txt
+pytest==9.0.3
+playwright==1.60.0
