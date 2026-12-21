@@ -54,3 +54,30 @@ Feature: Sprites and navigation in the Pokédex
     Given I am viewing Generation I with Bulbasaur (#1) selected
     When I search for "Charm"
     Then Charmander (#4) is selected
+
+  # POKEDEX-3 · DEC-003
+  Scenario Outline: POKEDEX-3a A symbol in the search never breaks the page
+    Given I am viewing Generation I
+    When I search for "<text>"
+    Then I see "No Pokémon match that search"
+    And I do not see an error
+    Examples:
+      | text |
+      | (    |
+      | [    |
+      | +    |
+      | *    |
+      | ?    |
+      | \\   |
+
+  # POKEDEX-3 · DEC-003
+  Scenario: POKEDEX-3b A full stop matches only names that contain one
+    Given I am viewing Generation I
+    When I search for "."
+    Then only Mr. Mime (#122) is shown
+
+  # POKEDEX-3 · DEC-003
+  Scenario: POKEDEX-3c Ordinary searches still ignore capital letters
+    Given I am viewing Generation I
+    When I search for "CHARM"
+    Then Charmander (#4) is selected
