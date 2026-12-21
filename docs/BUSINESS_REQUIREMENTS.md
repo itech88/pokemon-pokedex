@@ -292,7 +292,7 @@ Feature: BR-005 Where to Catch It
     When they read the location data
     Then they should see expandable sections labelled by region (Kanto, Johto, etc.)
     And each section should list specific area names
-    And each area should show an encounter rate percentage
+    And no encounter percentage should be shown (POKEDEX-12)
 
   Scenario: Regions are collapsed by default to avoid overwhelming the user
     Given a user views the "Where to Find It" section for Magikarp
@@ -305,11 +305,11 @@ Feature: BR-005 Where to Catch It
     When they see the Kanto expander
     Then they should see "📍 Kanto (N areas)" where N is the actual count
 
-  Scenario: Encounter rate is shown per area
+  Scenario: Areas are listed without a percentage (POKEDEX-12, POKEDEX-14)
     Given a user expands a region section
     When they view the area list
-    Then each row should show the area name and its encounter rate
-    And higher encounter rates should indicate more common spawns
+    Then each row should show the area name only
+    And the section should say "This list may not be complete"
 
   Scenario: Pokémon with no location data show a clear message
     Given a user views the "Where to Find It" section for Bulbasaur
@@ -320,7 +320,7 @@ Feature: BR-005 Where to Catch It
   Acceptance Criteria:
     - Locations sourced from raw_locations DuckDB table (Pokemon_Locations.csv)
     - Regions are grouped and shown as st.expander widgets
-    - Columns displayed: Area Name, Encounter % (renamed from EncounterRate)
+    - Column displayed: Area (EncounterRate stays in the data but is not shown, POKEDEX-12)
     - Empty location set → info box with clear plain-English message
     - Every region shown, three side by side per row
 ```

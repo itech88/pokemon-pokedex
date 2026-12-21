@@ -5,20 +5,16 @@ Number,AbilityName,IsHidden
 2,Overgrow,False
 3,Chlorophyll,True
 3,Overgrow,False
-3,Thick Fat,False
 4,Blaze,False
 4,Solar Power,True
 5,Blaze,False
 5,Solar Power,True
 6,Blaze,False
-6,Drought,False
 6,Solar Power,True
-6,Tough Claws,False
 7,Rain Dish,True
 7,Torrent,False
 8,Rain Dish,True
 8,Torrent,False
-9,Mega Launcher,False
 9,Rain Dish,True
 9,Torrent,False
 10,Run Away,True
@@ -29,7 +25,6 @@ Number,AbilityName,IsHidden
 13,Run Away,True
 13,Shield Dust,False
 14,Shed Skin,False
-15,Adaptability,False
 15,Sniper,True
 15,Swarm,False
 16,Big Pecks,True
@@ -40,20 +35,13 @@ Number,AbilityName,IsHidden
 17,Tangled Feet,False
 18,Big Pecks,True
 18,Keen Eye,False
-18,No Guard,False
 18,Tangled Feet,False
-19,Gluttony,False
 19,Guts,False
-19,Hustle,False
 19,Hustle,True
 19,Run Away,False
-19,Thick Fat,True
-20,Gluttony,False
 20,Guts,False
-20,Hustle,False
 20,Hustle,True
 20,Run Away,False
-20,Thick Fat,True
 21,Keen Eye,False
 21,Sniper,True
 22,Keen Eye,False
@@ -68,15 +56,10 @@ Number,AbilityName,IsHidden
 25,Static,False
 26,Lightning Rod,True
 26,Static,False
-26,Surge Surfer,False
 27,Sand Rush,True
 27,Sand Veil,False
-27,Slush Rush,True
-27,Snow Cloak,False
 28,Sand Rush,True
 28,Sand Veil,False
-28,Slush Rush,True
-28,Snow Cloak,False
 29,Hustle,True
 29,Poison Point,False
 29,Rivalry,False
@@ -99,17 +82,12 @@ Number,AbilityName,IsHidden
 35,Friend Guard,True
 35,Magic Guard,False
 36,Cute Charm,False
-36,Magic Bounce,False
 36,Magic Guard,False
 36,Unaware,True
 37,Drought,True
 37,Flash Fire,False
-37,Snow Cloak,False
-37,Snow Warning,True
 38,Drought,True
 38,Flash Fire,False
-38,Snow Cloak,False
-38,Snow Warning,True
 39,Competitive,False
 39,Cute Charm,False
 39,Friend Guard,True
@@ -141,19 +119,13 @@ Number,AbilityName,IsHidden
 50,Arena Trap,False
 50,Sand Force,True
 50,Sand Veil,False
-50,Tangling Hair,False
 51,Arena Trap,False
 51,Sand Force,True
 51,Sand Veil,False
-51,Tangling Hair,False
 52,Pickup,False
-52,Rattled,True
 52,Technician,False
-52,Tough Claws,False
 52,Unnerve,True
-53,Fur Coat,False
 53,Limber,False
-53,Rattled,True
 53,Technician,False
 53,Unnerve,True
 54,Cloud Nine,False
@@ -171,11 +143,9 @@ Number,AbilityName,IsHidden
 58,Flash Fire,False
 58,Intimidate,False
 58,Justified,True
-58,Rock Head,True
 59,Flash Fire,False
 59,Intimidate,False
 59,Justified,True
-59,Rock Head,True
 60,Damp,False
 60,Swift Swim,True
 60,Water Absorb,False
@@ -194,7 +164,6 @@ Number,AbilityName,IsHidden
 65,Inner Focus,False
 65,Magic Guard,True
 65,Synchronize,False
-65,Trace,False
 66,Guts,False
 66,No Guard,False
 66,Steadfast,True
@@ -210,47 +179,33 @@ Number,AbilityName,IsHidden
 70,Gluttony,True
 71,Chlorophyll,False
 71,Gluttony,True
-71,Innards Out,False
 72,Clear Body,False
 72,Liquid Ooze,False
 72,Rain Dish,True
 73,Clear Body,False
 73,Liquid Ooze,False
 73,Rain Dish,True
-74,Galvanize,True
-74,Magnet Pull,False
 74,Rock Head,False
 74,Sand Veil,True
 74,Sturdy,False
-75,Galvanize,True
-75,Magnet Pull,False
 75,Rock Head,False
 75,Sand Veil,True
 75,Sturdy,False
-76,Galvanize,True
-76,Magnet Pull,False
 76,Rock Head,False
 76,Sand Veil,True
 76,Sturdy,False
-77,Anticipation,True
 77,Flame Body,True
 77,Flash Fire,False
-77,Pastel Veil,False
 77,Run Away,False
-78,Anticipation,True
 78,Flame Body,True
 78,Flash Fire,False
-78,Pastel Veil,False
 78,Run Away,False
-79,Gluttony,False
 79,Oblivious,False
 79,Own Tempo,False
 79,Regenerator,True
 80,Oblivious,False
 80,Own Tempo,False
-80,Quick Draw,False
 80,Regenerator,True
-80,Shell Armor,False
 81,Analytic,True
 81,Magnet Pull,False
 81,Sturdy,False
@@ -260,8 +215,6 @@ Number,AbilityName,IsHidden
 83,Defiant,True
 83,Inner Focus,False
 83,Keen Eye,False
-83,Scrappy,True
-83,Steadfast,False
 84,Early Bird,False
 84,Run Away,False
 84,Tangled Feet,True
@@ -274,16 +227,10 @@ Number,AbilityName,IsHidden
 87,Hydration,False
 87,Ice Body,True
 87,Thick Fat,False
-88,Gluttony,False
-88,Poison Touch,False
 88,Poison Touch,True
-88,Power Of Alchemy,True
 88,Stench,False
 88,Sticky Hold,False
-89,Gluttony,False
-89,Poison Touch,False
 89,Poison Touch,True
-89,Power Of Alchemy,True
 89,Stench,False
 89,Sticky Hold,False
 90,Overcoat,True
@@ -295,7 +242,6 @@ Number,AbilityName,IsHidden
 92,Levitate,False
 93,Levitate,False
 94,Cursed Body,False
-94,Shadow Tag,False
 95,Rock Head,False
 95,Sturdy,False
 95,Weak Armor,True
@@ -320,16 +266,13 @@ Number,AbilityName,IsHidden
 102,Chlorophyll,False
 102,Harvest,True
 103,Chlorophyll,False
-103,Frisk,False
 103,Harvest,True
 104,Battle Armor,True
 104,Lightning Rod,False
 104,Rock Head,False
 105,Battle Armor,True
-105,Cursed Body,False
 105,Lightning Rod,False
 105,Rock Head,False
-105,Rock Head,True
 106,Limber,False
 106,Reckless,False
 106,Unburden,True
@@ -343,7 +286,6 @@ Number,AbilityName,IsHidden
 109,Neutralizing Gas,False
 109,Stench,True
 110,Levitate,False
-110,Misty Surge,True
 110,Neutralizing Gas,False
 110,Stench,True
 111,Lightning Rod,False
@@ -360,7 +302,6 @@ Number,AbilityName,IsHidden
 114,Regenerator,True
 115,Early Bird,False
 115,Inner Focus,True
-115,Parental Bond,False
 115,Scrappy,False
 116,Damp,True
 116,Sniper,False
@@ -378,15 +319,11 @@ Number,AbilityName,IsHidden
 120,Illuminate,False
 120,Natural Cure,False
 121,Analytic,True
-121,Huge Power,False
 121,Illuminate,False
 121,Natural Cure,False
 122,Filter,False
-122,Ice Body,True
-122,Screen Cleaner,False
 122,Soundproof,False
 122,Technician,True
-122,Vital Spirit,False
 123,Steadfast,True
 123,Swarm,False
 123,Technician,False
@@ -397,18 +334,15 @@ Number,AbilityName,IsHidden
 125,Vital Spirit,True
 126,Flame Body,False
 126,Vital Spirit,True
-127,Aerilate,False
 127,Hyper Cutter,False
 127,Mold Breaker,False
 127,Moxie,True
 128,Anger Point,False
-128,Cud Chew,True
 128,Intimidate,False
 128,Sheer Force,True
 129,Rattled,True
 129,Swift Swim,False
 130,Intimidate,False
-130,Mold Breaker,False
 130,Moxie,True
 131,Hydration,True
 131,Shell Armor,False
@@ -441,18 +375,14 @@ Number,AbilityName,IsHidden
 141,Weak Armor,True
 142,Pressure,False
 142,Rock Head,False
-142,Tough Claws,False
 142,Unnerve,True
 143,Gluttony,True
 143,Immunity,False
 143,Thick Fat,False
-144,Competitive,False
 144,Pressure,False
 144,Snow Cloak,True
-145,Defiant,False
 145,Pressure,False
 145,Static,True
-146,Berserk,False
 146,Flame Body,True
 146,Pressure,False
 147,Marvel Scale,True
@@ -460,11 +390,8 @@ Number,AbilityName,IsHidden
 148,Marvel Scale,True
 148,Shed Skin,False
 149,Inner Focus,False
-149,Multiscale,False
 149,Multiscale,True
-150,Insomnia,False
 150,Pressure,False
-150,Steadfast,False
 150,Unnerve,True
 151,Synchronize,False
 152,Leaf Guard,True
@@ -472,7 +399,6 @@ Number,AbilityName,IsHidden
 153,Leaf Guard,True
 153,Overgrow,False
 154,Leaf Guard,True
-154,Mega Sol,False
 154,Overgrow,False
 155,Blaze,False
 155,Flash Fire,True
@@ -480,12 +406,10 @@ Number,AbilityName,IsHidden
 156,Flash Fire,True
 157,Blaze,False
 157,Flash Fire,True
-157,Frisk,True
 158,Sheer Force,True
 158,Torrent,False
 159,Sheer Force,True
 159,Torrent,False
-160,Dragonize,False
 160,Sheer Force,True
 160,Torrent,False
 161,Frisk,True
@@ -544,7 +468,6 @@ Number,AbilityName,IsHidden
 179,Static,False
 180,Plus,True
 180,Static,False
-181,Mold Breaker,False
 181,Plus,True
 181,Static,False
 182,Chlorophyll,False
@@ -583,7 +506,6 @@ Number,AbilityName,IsHidden
 193,Frisk,True
 193,Speed Boost,False
 194,Damp,False
-194,Poison Point,False
 194,Unaware,True
 194,Water Absorb,False
 195,Damp,False
@@ -596,7 +518,6 @@ Number,AbilityName,IsHidden
 198,Insomnia,False
 198,Prankster,True
 198,Super Luck,False
-199,Curious Medicine,False
 199,Oblivious,False
 199,Own Tempo,False
 199,Regenerator,True
@@ -618,7 +539,6 @@ Number,AbilityName,IsHidden
 207,Immunity,True
 207,Sand Veil,False
 208,Rock Head,False
-208,Sand Force,False
 208,Sheer Force,True
 208,Sturdy,False
 209,Intimidate,False
@@ -638,7 +558,6 @@ Number,AbilityName,IsHidden
 213,Sturdy,False
 214,Guts,False
 214,Moxie,True
-214,Skill Link,False
 214,Swarm,False
 215,Inner Focus,False
 215,Keen Eye,False
@@ -661,11 +580,9 @@ Number,AbilityName,IsHidden
 221,Oblivious,False
 221,Snow Cloak,False
 221,Thick Fat,True
-222,Cursed Body,True
 222,Hustle,False
 222,Natural Cure,False
 222,Regenerator,True
-222,Weak Armor,False
 223,Hustle,False
 223,Moody,True
 223,Sniper,False
@@ -679,7 +596,6 @@ Number,AbilityName,IsHidden
 226,Water Absorb,False
 226,Water Veil,True
 227,Keen Eye,False
-227,Stalwart,False
 227,Sturdy,False
 227,Weak Armor,True
 228,Early Bird,False
@@ -687,7 +603,6 @@ Number,AbilityName,IsHidden
 228,Unnerve,True
 229,Early Bird,False
 229,Flash Fire,False
-229,Solar Power,False
 229,Unnerve,True
 230,Damp,True
 230,Sniper,False
@@ -744,7 +659,6 @@ Number,AbilityName,IsHidden
 252,Unburden,True
 253,Overgrow,False
 253,Unburden,True
-254,Lightning Rod,False
 254,Overgrow,False
 254,Unburden,True
 255,Blaze,False
@@ -752,14 +666,12 @@ Number,AbilityName,IsHidden
 256,Blaze,False
 256,Speed Boost,True
 257,Blaze,False
-257,Speed Boost,False
 257,Speed Boost,True
 258,Damp,True
 258,Torrent,False
 259,Damp,True
 259,Torrent,False
 260,Damp,True
-260,Swift Swim,False
 260,Torrent,False
 261,Quick Feet,False
 261,Rattled,True
@@ -815,7 +727,6 @@ Number,AbilityName,IsHidden
 281,Synchronize,False
 281,Telepathy,True
 281,Trace,False
-282,Pixilate,False
 282,Synchronize,False
 282,Telepathy,True
 282,Trace,False
@@ -862,10 +773,8 @@ Number,AbilityName,IsHidden
 301,Normalize,False
 301,Wonder Skin,True
 302,Keen Eye,False
-302,Magic Bounce,False
 302,Prankster,True
 302,Stall,False
-303,Huge Power,False
 303,Hyper Cutter,False
 303,Intimidate,False
 303,Sheer Force,True
@@ -875,7 +784,6 @@ Number,AbilityName,IsHidden
 305,Heavy Metal,True
 305,Rock Head,False
 305,Sturdy,False
-306,Filter,False
 306,Heavy Metal,True
 306,Rock Head,False
 306,Sturdy,False
@@ -886,7 +794,6 @@ Number,AbilityName,IsHidden
 309,Lightning Rod,False
 309,Minus,True
 309,Static,False
-310,Intimidate,False
 310,Lightning Rod,False
 310,Minus,True
 310,Static,False
@@ -913,7 +820,6 @@ Number,AbilityName,IsHidden
 318,Speed Boost,True
 319,Rough Skin,False
 319,Speed Boost,True
-319,Strong Jaw,False
 320,Oblivious,False
 320,Pressure,True
 320,Water Veil,False
@@ -925,7 +831,6 @@ Number,AbilityName,IsHidden
 322,Simple,False
 323,Anger Point,True
 323,Magma Armor,False
-323,Sheer Force,False
 323,Solid Rock,False
 324,Drought,False
 324,Shell Armor,True
@@ -952,7 +857,6 @@ Number,AbilityName,IsHidden
 333,Natural Cure,False
 334,Cloud Nine,True
 334,Natural Cure,False
-334,Pixilate,False
 335,Immunity,False
 335,Toxic Boost,True
 336,Infiltrator,True
@@ -996,7 +900,6 @@ Number,AbilityName,IsHidden
 354,Cursed Body,True
 354,Frisk,False
 354,Insomnia,False
-354,Prankster,False
 355,Frisk,True
 355,Levitate,False
 356,Frisk,True
@@ -1006,7 +909,6 @@ Number,AbilityName,IsHidden
 357,Solar Power,False
 358,Levitate,False
 359,Justified,True
-359,Magic Bounce,False
 359,Pressure,False
 359,Super Luck,False
 360,Shadow Tag,False
@@ -1017,7 +919,6 @@ Number,AbilityName,IsHidden
 362,Ice Body,False
 362,Inner Focus,False
 362,Moody,True
-362,Refrigerate,False
 363,Ice Body,False
 363,Oblivious,True
 363,Thick Fat,False
@@ -1042,7 +943,6 @@ Number,AbilityName,IsHidden
 371,Sheer Force,True
 372,Overcoat,True
 372,Rock Head,False
-373,Aerilate,False
 373,Intimidate,False
 373,Moxie,True
 374,Clear Body,False
@@ -1051,7 +951,6 @@ Number,AbilityName,IsHidden
 375,Light Metal,True
 376,Clear Body,False
 376,Light Metal,True
-376,Tough Claws,False
 377,Clear Body,False
 377,Sturdy,True
 378,Clear Body,False
@@ -1061,11 +960,8 @@ Number,AbilityName,IsHidden
 380,Levitate,False
 381,Levitate,False
 382,Drizzle,False
-382,Primordial Sea,False
-383,Desolate Land,False
 383,Drought,False
 384,Air Lock,False
-384,Delta Stream,False
 385,Serene Grace,False
 386,Pressure,False
 387,Overgrow,False
@@ -1165,7 +1061,6 @@ Number,AbilityName,IsHidden
 428,Cute Charm,False
 428,Klutz,False
 428,Limber,True
-428,Scrappy,False
 429,Levitate,False
 430,Insomnia,False
 430,Moxie,True
@@ -1208,7 +1103,6 @@ Number,AbilityName,IsHidden
 444,Rough Skin,True
 444,Sand Veil,False
 445,Rough Skin,True
-445,Sand Force,False
 445,Sand Veil,False
 446,Gluttony,True
 446,Pickup,False
@@ -1216,7 +1110,6 @@ Number,AbilityName,IsHidden
 447,Inner Focus,False
 447,Prankster,True
 447,Steadfast,False
-448,Adaptability,False
 448,Inner Focus,False
 448,Justified,True
 448,Steadfast,False
@@ -1287,7 +1180,6 @@ Number,AbilityName,IsHidden
 474,Adaptability,False
 474,Analytic,True
 474,Download,False
-475,Inner Focus,False
 475,Justified,True
 475,Sharpness,False
 475,Steadfast,False
@@ -1298,7 +1190,6 @@ Number,AbilityName,IsHidden
 477,Pressure,False
 478,Cursed Body,True
 478,Snow Cloak,False
-478,Snow Warning,False
 479,Levitate,False
 480,Levitate,False
 481,Levitate,False
@@ -1310,7 +1201,6 @@ Number,AbilityName,IsHidden
 485,Flame Body,True
 485,Flash Fire,False
 486,Slow Start,False
-487,Levitate,False
 487,Pressure,False
 487,Telepathy,True
 488,Levitate,False
@@ -1318,7 +1208,6 @@ Number,AbilityName,IsHidden
 490,Hydration,False
 491,Bad Dreams,False
 492,Natural Cure,False
-492,Serene Grace,False
 493,Multitype,False
 494,Victory Star,False
 495,Contrary,True
@@ -1332,13 +1221,11 @@ Number,AbilityName,IsHidden
 499,Blaze,False
 499,Thick Fat,True
 500,Blaze,False
-500,Mold Breaker,False
 500,Reckless,True
 501,Shell Armor,True
 501,Torrent,False
 502,Shell Armor,True
 502,Torrent,False
-503,Sharpness,True
 503,Shell Armor,True
 503,Torrent,False
 504,Analytic,True
@@ -1414,7 +1301,6 @@ Number,AbilityName,IsHidden
 529,Sand Force,False
 529,Sand Rush,False
 530,Mold Breaker,True
-530,Piercing Drill,False
 530,Sand Force,False
 530,Sand Rush,False
 531,Healer,False
@@ -1472,14 +1358,11 @@ Number,AbilityName,IsHidden
 548,Leaf Guard,True
 548,Own Tempo,False
 549,Chlorophyll,False
-549,Hustle,False
 549,Leaf Guard,True
 549,Own Tempo,False
 550,Adaptability,False
 550,Mold Breaker,True
-550,Rattled,False
 550,Reckless,False
-550,Rock Head,False
 551,Anger Point,True
 551,Intimidate,False
 551,Moxie,False
@@ -1491,7 +1374,6 @@ Number,AbilityName,IsHidden
 553,Moxie,False
 554,Hustle,False
 554,Inner Focus,True
-555,Gorilla Tactics,False
 555,Sheer Force,False
 555,Zen Mode,True
 556,Chlorophyll,False
@@ -1513,7 +1395,6 @@ Number,AbilityName,IsHidden
 561,Tinted Lens,True
 561,Wonder Skin,False
 562,Mummy,False
-562,Wandering Spirit,False
 563,Mummy,False
 564,Solid Rock,False
 564,Sturdy,False
@@ -1632,7 +1513,6 @@ Number,AbilityName,IsHidden
 608,Infiltrator,True
 609,Flame Body,False
 609,Flash Fire,False
-609,Infiltrator,False
 609,Infiltrator,True
 610,Mold Breaker,False
 610,Rivalry,False
@@ -1657,7 +1537,6 @@ Number,AbilityName,IsHidden
 617,Sticky Hold,False
 617,Unburden,True
 618,Limber,False
-618,Mimicry,False
 618,Sand Veil,True
 618,Static,False
 619,Inner Focus,False
@@ -1675,7 +1554,6 @@ Number,AbilityName,IsHidden
 623,Iron Fist,False
 623,Klutz,False
 623,No Guard,True
-623,Unseen Fist,False
 624,Defiant,False
 624,Inner Focus,False
 624,Pressure,True
@@ -1691,7 +1569,6 @@ Number,AbilityName,IsHidden
 628,Defiant,True
 628,Keen Eye,False
 628,Sheer Force,False
-628,Tinted Lens,True
 629,Big Pecks,False
 629,Overcoat,False
 629,Weak Armor,True
@@ -1716,18 +1593,13 @@ Number,AbilityName,IsHidden
 640,Justified,False
 641,Defiant,True
 641,Prankster,False
-641,Regenerator,False
 642,Defiant,True
 642,Prankster,False
-642,Volt Absorb,False
 643,Turboblaze,False
 644,Teravolt,False
-645,Intimidate,False
 645,Sand Force,False
 645,Sheer Force,True
 646,Pressure,False
-646,Teravolt,False
-646,Turboblaze,False
 647,Justified,False
 648,Serene Grace,False
 649,Download,False
@@ -1735,7 +1607,6 @@ Number,AbilityName,IsHidden
 650,Overgrow,False
 651,Bulletproof,True
 651,Overgrow,False
-652,Bulletproof,False
 652,Bulletproof,True
 652,Overgrow,False
 653,Blaze,False
@@ -1743,14 +1614,11 @@ Number,AbilityName,IsHidden
 654,Blaze,False
 654,Magician,True
 655,Blaze,False
-655,Levitate,False
 655,Magician,True
 656,Protean,True
 656,Torrent,False
 657,Protean,True
 657,Torrent,False
-658,Battle Bond,False
-658,Protean,False
 658,Protean,True
 658,Torrent,False
 659,Cheek Pouch,False
@@ -1781,7 +1649,6 @@ Number,AbilityName,IsHidden
 668,Unnerve,False
 669,Flower Veil,False
 669,Symbiosis,True
-670,Fairy Aura,False
 670,Flower Veil,False
 670,Symbiosis,True
 671,Flower Veil,False
@@ -1800,11 +1667,9 @@ Number,AbilityName,IsHidden
 677,Infiltrator,False
 677,Keen Eye,False
 677,Own Tempo,True
-678,Competitive,True
 678,Infiltrator,False
 678,Keen Eye,False
 678,Prankster,True
-678,Trace,False
 679,No Guard,False
 680,No Guard,False
 681,Stance Change,False
@@ -1854,7 +1719,6 @@ Number,AbilityName,IsHidden
 700,Pixilate,True
 701,Limber,False
 701,Mold Breaker,True
-701,No Guard,False
 701,Unburden,False
 702,Cheek Pouch,False
 702,Pickup,False
@@ -1867,11 +1731,9 @@ Number,AbilityName,IsHidden
 705,Gooey,True
 705,Hydration,False
 705,Sap Sipper,False
-705,Shell Armor,False
 706,Gooey,True
 706,Hydration,False
 706,Sap Sipper,False
-706,Shell Armor,False
 707,Magician,True
 707,Prankster,False
 708,Frisk,False
@@ -1891,7 +1753,6 @@ Number,AbilityName,IsHidden
 712,Sturdy,True
 713,Ice Body,False
 713,Own Tempo,False
-713,Strong Jaw,False
 713,Sturdy,True
 714,Frisk,False
 714,Infiltrator,False
@@ -1902,9 +1763,7 @@ Number,AbilityName,IsHidden
 716,Fairy Aura,False
 717,Dark Aura,False
 718,Aura Break,False
-718,Power Construct,False
 719,Clear Body,False
-719,Magic Bounce,False
 720,Magician,False
 721,Water Absorb,False
 722,Long Reach,True
@@ -1913,7 +1772,6 @@ Number,AbilityName,IsHidden
 723,Overgrow,False
 724,Long Reach,True
 724,Overgrow,False
-724,Scrappy,True
 725,Blaze,False
 725,Intimidate,True
 726,Blaze,False
@@ -1958,15 +1816,11 @@ Number,AbilityName,IsHidden
 743,Shield Dust,False
 743,Sweet Veil,True
 744,Keen Eye,False
-744,Own Tempo,False
 744,Steadfast,True
 744,Vital Spirit,False
 745,Keen Eye,False
-745,No Guard,True
 745,Sand Rush,False
 745,Steadfast,True
-745,Tough Claws,False
-745,Vital Spirit,False
 746,Schooling,False
 747,Limber,False
 747,Merciless,False
@@ -2073,7 +1927,6 @@ Number,AbilityName,IsHidden
 797,Beast Boost,False
 798,Beast Boost,False
 799,Beast Boost,False
-800,Neuroforce,False
 800,Prism Armor,False
 801,Soul Heart,False
 802,Technician,False
@@ -2184,7 +2037,6 @@ Number,AbilityName,IsHidden
 848,Klutz,True
 848,Rattled,False
 848,Static,False
-849,Minus,False
 849,Plus,False
 849,Punk Rock,False
 849,Technician,True
@@ -2249,7 +2101,6 @@ Number,AbilityName,IsHidden
 874,Power Spot,False
 875,Ice Face,False
 876,Inner Focus,False
-876,Own Tempo,False
 876,Psychic Surge,True
 876,Synchronize,False
 877,Hunger Switch,False
@@ -2291,8 +2142,6 @@ Number,AbilityName,IsHidden
 895,Dragons Maw,False
 896,Chilling Neigh,False
 897,Grim Neigh,False
-898,As One Glastrier,False
-898,As One Spectrier,False
 898,Unnerve,False
 899,Frisk,False
 899,Intimidate,False
@@ -2302,7 +2151,6 @@ Number,AbilityName,IsHidden
 900,Swarm,False
 901,Bulletproof,False
 901,Guts,False
-901,Minds Eye,False
 901,Unnerve,True
 902,Adaptability,False
 902,Mold Breaker,True
@@ -2315,7 +2163,6 @@ Number,AbilityName,IsHidden
 904,Swift Swim,False
 905,Contrary,True
 905,Cute Charm,False
-905,Overcoat,False
 906,Overgrow,False
 906,Protean,True
 907,Overgrow,False
@@ -2337,7 +2184,6 @@ Number,AbilityName,IsHidden
 915,Aroma Veil,False
 915,Gluttony,False
 915,Thick Fat,True
-916,Aroma Veil,False
 916,Gluttony,False
 916,Lingering Aroma,False
 916,Thick Fat,True
@@ -2377,7 +2223,6 @@ Number,AbilityName,IsHidden
 931,Guts,True
 931,Hustle,False
 931,Intimidate,False
-931,Sheer Force,True
 932,Clear Body,True
 932,Purifying Salt,False
 932,Sturdy,False
@@ -2432,7 +2277,6 @@ Number,AbilityName,IsHidden
 952,Chlorophyll,False
 952,Insomnia,False
 952,Moody,True
-952,Spicy Spray,False
 953,Compound Eyes,False
 953,Shed Skin,True
 954,Synchronize,False
@@ -2473,7 +2317,6 @@ Number,AbilityName,IsHidden
 968,Sand Veil,True
 969,Corrosion,True
 969,Toxic Debris,False
-970,Adaptability,False
 970,Corrosion,True
 970,Toxic Debris,False
 971,Fluffy,True
@@ -2530,7 +2373,6 @@ Number,AbilityName,IsHidden
 998,Ice Body,True
 998,Thermal Exchange,False
 999,Rattled,False
-999,Run Away,False
 1000,Good As Gold,False
 1001,Tablets Of Ruin,False
 1002,Sword Of Ruin,False
@@ -2556,9 +2398,6 @@ Number,AbilityName,IsHidden
 1016,Technician,True
 1016,Toxic Chain,False
 1017,Defiant,False
-1017,Mold Breaker,False
-1017,Sturdy,False
-1017,Water Absorb,False
 1018,Stalwart,True
 1018,Stamina,False
 1018,Sturdy,False
@@ -2569,7 +2408,5 @@ Number,AbilityName,IsHidden
 1021,Protosynthesis,False
 1022,Quark Drive,False
 1023,Quark Drive,False
-1024,Tera Shell,False
 1024,Tera Shift,False
-1024,Teraform Zero,False
 1025,Poison Puppeteer,False

@@ -403,6 +403,7 @@ species_id,evolves_into_id,trigger,min_level,min_happiness,trigger_item,time_of_
 790,791,level-up,53,,,,,,,413
 790,792,level-up,53,,,,,,,413
 803,804,level-up,,,,,,,dragon-pulse,424
+808,809,meltan-candies,,,,,,,,428
 810,811,level-up,16,,,,,,,430
 811,812,level-up,35,,,,,,,430
 813,814,level-up,16,,,,,,,431

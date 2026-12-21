@@ -363,6 +363,20 @@ def _type_badges(types) -> str:
     return " ".join(type_badge(t) for t in types)
 
 
+# POKEDEX-15a: the data holds internal egg group names; these are the names the games' fans know
+EGG_GROUP_NAMES = {
+    "Ground": "Field", "Plant": "Grass", "Humanshape": "Human-Like",
+    "Indeterminate": "Amorphous", "No Eggs": "Undiscovered",
+    "Water1": "Water 1", "Water2": "Water 2", "Water3": "Water 3",
+}
+
+
+def egg_groups_label(row) -> str:
+    """'Monster / Grass' for a Pokémon row; '' when it has no egg group data."""
+    groups = [row.get("EggGroup1"), row.get("EggGroup2")]
+    return " / ".join(EGG_GROUP_NAMES.get(g, g) for g in groups if isinstance(g, str) and g)
+
+
 def _section(title: str) -> None:
     st.markdown(
         f'<div style="margin:20px 0 8px;font-size:1rem;font-weight:800;'
@@ -485,9 +499,7 @@ def render_traits_tab(row, sel_num: int) -> None:
         )
 
         # Egg groups
-        eg1 = str(row.get("EggGroup1") or "")
-        eg2 = str(row.get("EggGroup2") or "")
-        groups = eg1 + (f" / {eg2}" if eg2 else "")
+        groups = egg_groups_label(row)
         if groups:
             st.markdown(f"**🥚 Egg Groups:** {groups}")
 
@@ -524,8 +536,8 @@ def render_traits_tab(row, sel_num: int) -> None:
     _section("🗺️ Where to Find It")
 
     locs_df = con.sql(
-        f"SELECT Region, AreaName, EncounterRate FROM raw_locations "
-        f"WHERE Number = {sel_num} ORDER BY Region, EncounterRate DESC"
+        f"SELECT Region, AreaName FROM raw_locations "
+        f"WHERE Number = {sel_num} ORDER BY Region, AreaName"
     ).df()
 
     if locs_df.empty:
@@ -539,12 +551,16 @@ def render_traits_tab(row, sel_num: int) -> None:
             region_cols += st.columns(3)
         for col, region in zip(region_cols, regions):
             with col:
-                region_data = locs_df[locs_df["Region"] == region][["AreaName", "EncounterRate"]]
+                # POKEDEX-12a: areas only; EncounterRate in the data is too high on many rows
+                region_data = locs_df[locs_df["Region"] == region][["AreaName"]]
                 with st.expander(f"📍 {region} ({len(region_data)} areas)"):
                     st.dataframe(
-                        region_data.rename(columns={"AreaName": "Area", "EncounterRate": "Encounter %"}),
+                        region_data.rename(columns={"AreaName": "Area"}),
                         use_container_width=True, hide_index=True,
                     )
+
+        # POKEDEX-14b
+        st.caption("This list may not be complete.")
 
     # ── Section 5: Type Battle Info ───────────────────────────────────────────
     _section("⚔️ Type Battle Info")
@@ -727,6 +743,8 @@ def render_evolution_tab(row, sel_num: int) -> None:
                 q.append((child, depth + 1))
 
     st.caption("Tap any Pokémon to jump to it in the Pokédex! ✨")
+    # POKEDEX-14a: shown on every family, because the data does not say which conditions it lacks
+    st.caption("Some evolutions need extra steps that aren't shown here.")
 
     HILITE = "#F7D02C"
     for depth in sorted(level_nodes):
@@ -980,12 +998,11 @@ with st.container(border=True):
                     unsafe_allow_html=True,
                 )
 
-            egg2 = f" / {row['EggGroup2']}" if row.get("EggGroup2") else ""
             st.markdown(
                 f'<div style="margin-bottom:14px;">'
                 f'<span class="physical-stat">📏 {row["HeightM"]:.1f} m</span>'
                 f'<span class="physical-stat">⚖️ {row["WeightKg"]:.1f} kg</span>'
-                f'<span class="physical-stat">🥚 {row.get("EggGroup1","")}{egg2}</span>'
+                f'<span class="physical-stat">🥚 {egg_groups_label(row)}</span>'
                 f'</div>',
                 unsafe_allow_html=True,
             )

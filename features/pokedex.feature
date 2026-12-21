@@ -142,3 +142,38 @@ Feature: The visual Pokédex
     When I open Physical Traits for Rattata (#19)
     Then I see "Very Easy" and "Score: 255 out of 255"
     And I do not see "% catch chance"
+
+  # POKEDEX-11 · DEC-003
+  Scenario: POKEDEX-11a A Pokémon with other forms
+    When I open Physical Traits for Charizard (#6)
+    Then I see only Blaze and Solar Power (Hidden)
+
+  # POKEDEX-12 · DEC-003
+  Scenario: POKEDEX-12a Areas without a percentage
+    When I open a region for Caterpie (#10)
+    Then I see its areas and no "Encounter %"
+
+  # POKEDEX-13 · DEC-003
+  Scenario: POKEDEX-13a Meltan evolves
+    When I open the Evolution tab for Meltan (#808)
+    Then I see that it evolves into Melmetal
+
+  # POKEDEX-13 · DEC-003
+  Scenario: POKEDEX-13b Dipplin's weight
+    When I open Physical Traits for Dipplin (#1011)
+    Then its weight is 4.4 kg
+
+  # POKEDEX-14 · DEC-003
+  Scenario: POKEDEX-14a Evolution steps
+    When I open the Evolution tab for Tyrogue (#236)
+    Then I see "Some evolutions need extra steps that aren't shown here"
+
+  # POKEDEX-14 · DEC-003
+  Scenario: POKEDEX-14b Regions
+    When I view the regions for Caterpie (#10)
+    Then I see "This list may not be complete"
+
+  # POKEDEX-15 · DEC-003
+  Scenario: POKEDEX-15a Egg group names
+    When I open Physical Traits for Bulbasaur (#1)
+    Then its egg groups are "Monster / Grass"

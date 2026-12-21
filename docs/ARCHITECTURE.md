@@ -41,7 +41,7 @@ graph TB
   subgraph CSV["CSVs  —  source of truth  —  committed to both repos"]
     C1["pokemon_data.csv\n1,351 rows\n12 cols"]
     C2["pokedex_data.csv\n1,026 rows\n17 cols"]
-    C3["Pokemon_Abilities.csv\n2,575 rows\n3 cols"]
+    C3["Pokemon_Abilities.csv\n2,411 rows\n3 cols"]
     C4["Pokemon_Locations.csv\n8,467 rows\n4 cols"]
     C5["Types_Attributes.csv\n18 rows · 5 cols"]
     C6["Type_effectiveness.csv\n120 rows · 3 cols"]

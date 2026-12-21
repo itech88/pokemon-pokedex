@@ -282,3 +282,101 @@ Scenario: POKEDEX-10a Catch score
   Then I see "Very Easy" and "Score: 255 out of 255"
   And I do not see "% catch chance"
 ```
+
+---
+
+## POKEDEX-11 — Only a Pokémon's own abilities
+
+**Status:** APPROVED (owner, 2026-12-21, by 16:44Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-11 to 15 as the last round").
+
+**As** a young Pokémon fan,
+**I want** only the abilities this Pokémon can really have,
+**so that** I'm not told about another form's abilities.
+
+**Context.** 126 Pokémon also listed abilities of their other forms (163 rows), such as Mega Charizard's. The rows were removed from `data/Pokemon_Abilities.csv`; every remaining row matches the form shown, checked against PokéAPI 2026-12-21.
+
+```gherkin
+Scenario: POKEDEX-11a A Pokémon with other forms
+  When I open Physical Traits for Charizard (#6)
+  Then I see only Blaze and Solar Power (Hidden)
+```
+
+---
+
+## POKEDEX-12 — No false encounter chance
+
+**Status:** APPROVED (owner, 2026-12-21, by 16:44Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-11 to 15 as the last round").
+
+**As** a young Pokémon fan,
+**I want** to see where a Pokémon lives without a wrong percentage,
+**so that** I know what to expect.
+
+**Context.** "Encounter %" was too high on many rows: Caterpie on Road 31 showed 100, but the real best is 50. The column is no longer shown. `EncounterRate` stays in the data, uncorrected.
+
+```gherkin
+Scenario: POKEDEX-12a Areas without a percentage
+  When I open a region for Caterpie (#10)
+  Then I see its areas and no "Encounter %"
+```
+
+---
+
+## POKEDEX-13 — Two wrong records corrected
+
+**Status:** APPROVED (owner, 2026-12-21, by 16:44Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-11 to 15 as the last round").
+
+**As** a young Pokémon fan,
+**I want** Meltan's evolution and Dipplin's weight to be right,
+**so that** I can trust what the Pokédex says.
+
+**Context.** Meltan's evolution was missing, so the page said it does not evolve. Dipplin's weight was 9.7 kg. Both were corrected in the data from PokéAPI.
+
+```gherkin
+Scenario: POKEDEX-13a Meltan evolves
+  When I open the Evolution tab for Meltan (#808)
+  Then I see that it evolves into Melmetal
+
+Scenario: POKEDEX-13b Dipplin's weight
+  When I open Physical Traits for Dipplin (#1011)
+  Then its weight is 4.4 kg
+```
+
+---
+
+## POKEDEX-14 — The app says when its lists are incomplete
+
+**Status:** APPROVED (owner, 2026-12-21, by 16:44Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-11 to 15 as the last round").
+
+**As** a young Pokémon fan,
+**I want** to be told when a list may have gaps,
+**so that** I don't take a missing step or place as a fact.
+
+**Context.** Some evolution conditions are missing: Hitmonlee and Hitmonchan both say only "Lv 20". Some regions may be missing too. The notes appear on every evolution family and every region list, because the data does not say which entries have gaps. The gaps themselves stay.
+
+```gherkin
+Scenario: POKEDEX-14a Evolution steps
+  When I open the Evolution tab for Tyrogue (#236)
+  Then I see "Some evolutions need extra steps that aren't shown here"
+
+Scenario: POKEDEX-14b Regions
+  When I view the regions for Caterpie (#10)
+  Then I see "This list may not be complete"
+```
+
+---
+
+## POKEDEX-15 — Egg groups use their game names
+
+**Status:** APPROVED (owner, 2026-12-21, by 16:44Z, in chat with the Pokédex Orch SA [199449], "Yes, approve POKEDEX-11 to 15 as the last round").
+
+**As** a young Pokémon fan,
+**I want** the egg group names other fans use,
+**so that** I can look them up and talk about them.
+
+**Context.** The app showed internal names such as "Plant" and "Humanshape". The data keeps them; the app translates them on the Overview and Physical Traits tabs.
+
+```gherkin
+Scenario: POKEDEX-15a Egg group names
+  When I open Physical Traits for Bulbasaur (#1)
+  Then its egg groups are "Monster / Grass"
+```

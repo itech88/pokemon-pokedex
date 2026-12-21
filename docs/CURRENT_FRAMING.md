@@ -50,7 +50,7 @@ quoting in a test.*
   1.0 damage, not missing data.
 - **Gender rate 0 means all-male**, not missing (26 species). `-1` means genderless.
 - **Locations incomplete:** 642 of 1,025 Pokémon have any (Bulbasaur has none).
-- **Blank evolution conditions:** 27 edges have no condition columns; 6 are bare level-up (e.g. Eevee → Sylveon)
+- **Blank evolution conditions:** 28 edges have no condition columns; 6 are bare level-up (e.g. Eevee → Sylveon)
   where the real condition is missing. Say the data is blank; never fill it in.
 - **No auto-rebuild:** `get_con()` builds `pokemon.duckdb` only if missing — delete it after changing `db.py`.
 

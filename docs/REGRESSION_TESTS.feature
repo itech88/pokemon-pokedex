@@ -332,7 +332,7 @@ Feature: Physical Traits Tab
 
   Scenario: Egg groups are displayed
     When I view the Trainer Facts section
-    Then I should see "Monster / Plant" as the egg groups
+    Then I should see "Monster / Grass" as the egg groups
 
   # ── Abilities ───────────────────────────────────────────────────────────────
 
@@ -354,7 +354,7 @@ Feature: Physical Traits Tab
     Given I have selected Rattata
     When I view the "Where to Find It" section
     Then I should see expandable region sections (Kanto, Johto, etc.)
-    And each section should list area names and encounter rates
+    And each section should list area names, without encounter rates
 
   Scenario: Pokémon with no location data display a clear message
     Given I have selected Bulbasaur
@@ -617,6 +617,7 @@ Feature: Evolution Chain Data Integrity
     Given the cached evolution-chain JSON files in .api_cache/
     When I re-run the extractor over them
     Then the produced edges should exactly equal the committed evolution_chains.csv
+    # Exception (POKEDEX-13a): Meltan to Melmetal was added by hand; the extractor does not produce it
     # Guards against stale or hand-edited data drifting from the parsing code
 
   # ── evolution_paths recursive view (build_db.py) ────────────────────────────

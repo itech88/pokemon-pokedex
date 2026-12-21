@@ -692,3 +692,61 @@ def test_pokedex_8a_local_only(running_app):
         pytest.skip("No network address to test against")
     with pytest.raises(OSError):
         socket.create_connection((lan_ip, PORT), timeout=2).close()
+
+
+# ── POKEDEX-11 to POKEDEX-15 scenarios ────────────────────────────────────────
+
+def test_pokedex_11a_own_abilities_only(page: Page):
+    """POKEDEX-11a: Charizard lists Blaze and Solar Power (Hidden), not its Mega forms' abilities."""
+    text = traits_text(page, "I", "Charizard")
+    section = text.split("help Pokémon in battle!", 1)[1].split("🗺️", 1)[0]
+    assert section.strip() == "Blaze✨ Solar Power (Hidden)"
+
+
+def test_pokedex_12a_areas_without_percentage(page: Page):
+    """POKEDEX-12a: an opened region lists its areas and has no "Encounter %" column."""
+    traits_text(page, "I", "Caterpie")
+    page.get_by_text("📍 Johto").click()
+    # The table is drawn on a canvas; its accessible copy holds the headers and cells.
+    table = page.locator("[data-testid='stExpander']", has_text="Johto").locator("[data-testid='stDataFrame']")
+    table.wait_for()
+    table.locator("td", has_text="Road 31").wait_for(state="attached")
+    assert table.locator("th").all_text_contents() == ["Area"]
+
+
+def test_pokedex_13a_meltan_evolves(page: Page):
+    """POKEDEX-13a: Meltan's Evolution tab leads to Melmetal."""
+    enter_gen(page, "VII")
+    select_by_search(page, "Meltan")
+    open_evolution_tab(page)
+    panel = page.locator("[role='tabpanel']", has_text="Evolution Family").first
+    assert "does not evolve" not in panel.text_content()
+    panel.get_by_role("button", name="Melmetal", exact=True).click()
+    time.sleep(RERUN_WAIT)
+    assert selected_number(page) == 809
+
+
+def test_pokedex_13b_dipplin_weight(page: Page):
+    """POKEDEX-13b: Dipplin weighs 4.4 kg."""
+    text = traits_text(page, "IX", "Dipplin")
+    assert "4.4 kg" in text and "9.7 kg" not in text
+
+
+def test_pokedex_14a_evolution_note(page: Page):
+    """POKEDEX-14a: Tyrogue's family says some steps are not shown."""
+    enter_gen(page, "II")
+    select_by_search(page, "Tyrogue")
+    open_evolution_tab(page)
+    panel = page.locator("[role='tabpanel']", has_text="Evolution Family").first
+    assert "Some evolutions need extra steps that aren't shown here" in panel.text_content().replace("’", "'")
+
+
+def test_pokedex_14b_regions_note(page: Page):
+    """POKEDEX-14b: a region list says it may not be complete."""
+    assert "This list may not be complete" in traits_text(page, "I", "Caterpie")
+
+
+def test_pokedex_15a_egg_group_names(page: Page):
+    """POKEDEX-15a: Bulbasaur's egg groups are Monster / Grass on both tabs."""
+    assert "Egg Groups: Monster / Grass" in traits_text(page, "I", "Bulbasaur")
+    assert page.locator(".physical-stat", has_text="🥚").text_content() == "🥚 Monster / Grass"
