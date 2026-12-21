@@ -846,7 +846,8 @@ with st.sidebar:
 # Apply search/legendary filter (generation is already locked)
 df_view = df.copy()
 if search:
-    df_view = df_view[df_view["Name"].str.contains(search, case=False, na=False)]
+    # POKEDEX-3a/3b/3c: plain text, not a regex, so "(" or "." is just a character
+    df_view = df_view[df_view["Name"].str.contains(search, case=False, na=False, regex=False)]
 if show_legendary == "Non-Legendary":
     df_view = df_view[~df_view["Legendary"]]
 elif show_legendary == "Legendary only":

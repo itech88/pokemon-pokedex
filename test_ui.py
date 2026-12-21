@@ -584,3 +584,27 @@ def test_pokedex_2d_typing_search_moves_selection(page: Page):
     assert selected_number(page) == 1
     select_by_search(page, "Charm")
     assert selected_number(page) == 4
+
+
+def test_pokedex_3a_symbols_in_search_never_break_page(page: Page):
+    """POKEDEX-3a: a symbol in the search shows the no-match message, never an error."""
+    enter_gen1(page)
+    for text in ("(", "[", "+", "*", "?", "\\"):
+        select_by_search(page, text)
+        assert page.locator('[data-testid="stException"]').count() == 0, f"Searching {text!r} broke the page"
+        assert "No Pokémon match that search" in page.content(), f"No-match message missing for {text!r}"
+
+
+def test_pokedex_3b_full_stop_matches_literally(page: Page):
+    """POKEDEX-3b: "." shows only Mr. Mime (#122) in Generation I."""
+    enter_gen1(page)
+    select_by_search(page, ".")
+    assert shown_count(page) == 1
+    assert selected_number(page) == 122
+
+
+def test_pokedex_3c_search_ignores_capitals(page: Page):
+    """POKEDEX-3c: "CHARM" still selects Charmander (#4)."""
+    enter_gen1(page)
+    select_by_search(page, "CHARM")
+    assert selected_number(page) == 4

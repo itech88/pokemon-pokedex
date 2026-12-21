@@ -95,3 +95,43 @@ affected: no evolution in the data joins a legendary to a non-legendary. Narrowe
 **Known limit (flagged, not intended).** Search text typed but not submitted (no Enter) still wins over an evolution
 click: search Charmander, open Evolution, type "Pikachu" without Enter, click Charizard, and the page shows Pikachu
 (#25). Found in review 2026-12-21; the same on the code before this change. On the backlog. Added by the owner, 2026-12-21 07:33Z, in chat with the Pokédex Orch SA [9b56bb], "yes to all three".
+
+---
+
+## POKEDEX-3 — Any text in the search box is safe
+
+**Status:** APPROVED (owner, 2026-12-21 07:33Z, in chat with the Pokédex Orch SA [9b56bb], "yes to all three, approve POKEDEX-3").
+
+**As** a young Pokémon fan,
+**I want** to type anything in the search box,
+**so that** a stray symbol never breaks the page.
+
+**Context.** The search text was treated as a regular expression: `(`, `[`, `+`, `*`, `?` and `\` showed an error page,
+and `.` matched all 151 Generation I Pokémon (reproduced in a browser, 2026-12-21 07:02Z). In the table below, `\\` is
+one backslash, escaped for Gherkin.
+
+```gherkin
+Scenario Outline: POKEDEX-3a A symbol in the search never breaks the page
+  Given I am viewing Generation I
+  When I search for "<text>"
+  Then I see "No Pokémon match that search"
+  And I do not see an error
+  Examples:
+    | text |
+    | (    |
+    | [    |
+    | +    |
+    | *    |
+    | ?    |
+    | \\   |
+
+Scenario: POKEDEX-3b A full stop matches only names that contain one
+  Given I am viewing Generation I
+  When I search for "."
+  Then only Mr. Mime (#122) is shown
+
+Scenario: POKEDEX-3c Ordinary searches still ignore capital letters
+  Given I am viewing Generation I
+  When I search for "CHARM"
+  Then Charmander (#4) is selected
+```
