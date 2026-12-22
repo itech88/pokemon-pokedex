@@ -15,7 +15,7 @@ the exact state reviewed and the post-fix commit. Newest first.*
 
 | Finding | Severity | Disposition |
 |---|---|---|
-| `docs/CURRENT_FRAMING.md` still lists three fixed facts as "known wrong facts on screen" | minor | **Open**: framing text, so the owner approves the wording; to land with the freeze record |
+| `docs/CURRENT_FRAMING.md` still lists three fixed facts as "known wrong facts on screen" | minor | **Fixed** in the freeze-record docs PR; wording approved by the owner 2026-12-22 |
 | `docs/STATE.md` still has rows for merged work | nit | **Fixed** |
 | CSV row counts mix two conventions | nit | **Fixed**: 2,412, counting the header like its neighbours |
 | New, not a crash: evolution is stored per species, not per form (Farfetch’d to Sirfetch’d) | — | **Deferred**: post-freeze list in `docs/STATE.md` |
