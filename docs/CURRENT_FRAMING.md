@@ -5,7 +5,7 @@ carries state — progress lives in `docs/STATE.md`.*
 
 > *Whoever changes the project's direction re-cuts this page in the same change.*
 
-**Last re-cut:** 2026-12-21 · **by:** Pokédex Orch SA (draft, per DEC-005 cl.4) · **ratified by:** owner, 2026-12-21, answered by 03:50:28Z, first-hand in the Pokédex Orch SA [9b56bb] dialog, "Ratify as written (Recommended)"; POKEDEX-2 wording in the release table corrected by the owner, 2026-12-21 07:33Z, in chat with the Pokédex Orch SA [9b56bb], "yes to all three"
+**Last re-cut:** 2026-12-21 · **by:** Pokédex Orch SA (draft, per DEC-005 cl.4) · **ratified by:** owner, 2026-12-21, answered by 03:50:28Z, first-hand in the Pokédex Orch SA [9b56bb] dialog, "Ratify as written (Recommended)"; POKEDEX-2 wording in the release table corrected by the owner, 2026-12-21 07:33Z, in chat with the Pokédex Orch SA [9b56bb], "yes to all three"; known-limits paragraph replaced at the code freeze, approved by the owner 2026-12-22, by 19:20Z, in chat with the Pokédex Orch SA [199449], "Merged #6, yes, approve the wording and the docs PR"
 
 ---
 
@@ -24,8 +24,9 @@ and the app runs locally on the owner's machine.
 | A sprite for every Pokémon (POKEDEX-1); jumps are never hidden by an old, submitted search (POKEDEX-2) | Data beyond `data/*.csv` — no live API calls for facts |
 | A Playwright UI suite in `test_ui.py`, one test per scenario in `features/*.feature` | Real business or client data, ever |
 
-**Known wrong facts on screen** (owner ruling "Stories by severity", fixed one story at a time — see `docs/STATE.md`):
-dual-type matchups use the first type only; 26 all-male species show "Genderless"; certain search input crashes.
+**Known limits at the freeze** (list in `docs/STATE.md`): some evolution steps and regions are missing, and the app
+says so. Evolutions are stored per species, not per form, so Farfetch'd is shown evolving into Sirfetch'd, which only
+its Galarian form does. A few region entries may be wrong. Description text and images have not been checked.
 
 ## The governing decisions
 
