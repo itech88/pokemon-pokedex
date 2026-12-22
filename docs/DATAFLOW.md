@@ -57,7 +57,7 @@ sequenceDiagram
   end
 
   Script->>CSV: write pokemon_data.csv (1,351 rows)
-  Script->>CSV: write Pokemon_Abilities.csv (2,575 rows)
+  Script->>CSV: write Pokemon_Abilities.csv (2,412 rows after the POKEDEX-11 correction)
   Script->>CSV: write Pokemon_Locations.csv (8,467 rows — filtered)
   Script->>CSV: write Types_Attributes.csv (18 rows)
   Script->>CSV: write Type_effectiveness.csv (120 rows)
@@ -155,7 +155,7 @@ sequenceDiagram
   ST->>DB: SELECT AbilityName, IsHidden\nFROM raw_abilities WHERE Number = {sel_num}\nORDER BY IsHidden
   DB-->>ST: 1–3 rows (abilities for this Pokémon)
 
-  ST->>DB: SELECT Region, AreaName, EncounterRate\nFROM raw_locations WHERE Number = {sel_num}\nORDER BY Region, EncounterRate DESC
+  ST->>DB: SELECT Region, AreaName\nFROM raw_locations WHERE Number = {sel_num}\nORDER BY Region, AreaName
   DB-->>ST: 0–N rows (wild encounter areas, or empty when there is no data)
 
   ST->>ST: render Body Facts section\n(height comparison, weight comparison, gender bar)
